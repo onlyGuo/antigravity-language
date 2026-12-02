@@ -1,0 +1,171 @@
+{
+  "meta": {
+    "code": "ja",
+    "name": "Japanese",
+    "nativeName": "日本語"
+  },
+  "patterns": [
+    {
+      "match": "^No agents running$",
+      "replace": "実行中のエージェントはありません"
+    },
+    {
+      "match": "^1 agent running$",
+      "replace": "1 件のエージェントが実行中"
+    },
+    {
+      "match": "^(\\d+) agents running$",
+      "replace": "$1 件のエージェントが実行中"
+    },
+    {
+      "match": "^Your plan:\\s*(.+)$",
+      "replace": "現在のプラン：$1"
+    },
+    {
+      "match": "^Available AI credits:\\s*(.+)$",
+      "replace": "利用可能な AI クレジット：$1"
+    },
+    {
+      "match": "^Thought for (\\d+)s$",
+      "replace": "$1 秒間思考しました"
+    },
+    {
+      "match": "^Open (.+)$",
+      "replace": "$1 を開く"
+    },
+    {
+      "match": "^About (.+)$",
+      "replace": "$1 について"
+    },
+    {
+      "match": "^Hide (.+)$",
+      "replace": "$1 を非表示"
+    },
+    {
+      "match": "^Quit (.+)$",
+      "replace": "$1 を終了"
+    },
+    {
+      "match": "^(\\d+) files? changed$",
+      "replace": "$1 件のファイルを変更"
+    }
+  ],
+  "strings": {
+    "Language": "言語",
+    "Display language": "表示言語",
+    "Choose the display language for menus, settings, and interface controls.": "メニュー、設定、およびインターフェースの表示言語を選択します。",
+    "Open Locales Folder...": "ロケールフォルダを開く...",
+
+    "File": "ファイル",
+    "Edit": "編集",
+    "View": "表示",
+    "Window": "ウィンドウ",
+    "Help": "ヘルプ",
+    "Services": "サービス",
+    "Check for Updates": "アップデートを確認",
+    "Checking for Updates...": "アップデートを確認中...",
+    "Downloading Update...": "アップデートをダウンロード中...",
+    "Restart to Update": "再起動してアップデート",
+    "Docs": "ドキュメント",
+    "Quit": "終了",
+    "Confirm Quit": "終了の確認",
+    "Are you sure you want to quit?": "終了してもよろしいですか？",
+    "There may be agents or background tasks running.": "エージェントまたはバックグラウンドタスクが実行中の可能性があります。",
+    "Cancel": "キャンセル",
+
+    "New Conversation": "新しい会話",
+    "Open Settings": "設定を開く",
+    "Settings": "設定",
+    "Projects": "プロジェクト",
+    "All Workspaces": "すべてのワークスペース",
+    "Automations": "オートメーション",
+    "Plugins": "プラグイン",
+    "Customizations": "カスタマイズ",
+    "Account": "アカウント",
+    "General": "一般",
+    "Agents": "エージェント",
+    "Environments": "環境",
+    "Application": "アプリケーション",
+    "Appearance": "外観",
+    "Theme": "テーマ",
+    "Themes": "テーマ一覧",
+    "Light": "ライト",
+    "Dark": "ダーク",
+    "System": "システム連動",
+    "Contrast": "コントラスト",
+    "Strong": "高コントラスト",
+    "Font": "フォント",
+    "Font size": "フォントサイズ",
+    "Light Theme": "ライトテーマ",
+    "Dark Theme": "ダークテーマ",
+    "Preset": "プリセット",
+    "Reset to preset": "プリセットに戻す",
+    "Background": "背景色",
+    "Foreground": "前景色",
+    "Accent": "アクセントカラー",
+    "Code Preview": "コードプレビュー",
+    "Open Appearance": "外観設定を開く",
+    "Restore Pane": "ペインを元に戻す",
+    "Maximize Pane": "ペインを最大化",
+    "Return to Inbox": "受信トレイに戻す",
+    "Resolve conversation": "会話を解決済みにする",
+    "Side Panel Preview": "サイドパネルプレビュー",
+    "Credentials": "認証情報",
+    "Shortcuts": "ショートカット",
+    "Notifications": "通知",
+    "Models": "モデル",
+    "Models & Usage": "モデルと使用量",
+    "Manage your model quota and credits.": "モデルクォータとクレジットを管理します。",
+    "Plan": "プラン",
+    "Your plan:": "現在のプラン：",
+    "Upgrade": "アップグレード",
+    "Enable AI credit overages": "AI クレジットの超過利用を有効にする",
+    "Available AI credits:": "利用可能な AI クレジット：",
+    "See Activity": "アクティビティを見る",
+    "Get More AI Credits": "AI クレジットを追加",
+    "Orchestrator Settings": "オーケストレーター設定",
+    "Orchestrator Model": "オーケストレーターモデル",
+    "Executor Model": "エグゼキューターモデル",
+    "Gemini Models": "Gemini モデル",
+    "Not in Project": "プロジェクト外",
+    "Conversations": "会話",
+    "Show All": "すべて表示",
+    "Browser": "ブラウザ",
+    "Developer": "開発者",
+    "Running": "実行中",
+    "Back": "戻る",
+    "Back to home": "ホームに戻る",
+    "Advanced": "詳細設定",
+
+    "Prevent sleep": "スリープを防止",
+    "Keep in menu bar": "メニューバーに常駐",
+    "Automatic check for updates": "自動アップデート確認",
+    "Enable terminal sandbox": "ターミナルサンドボックスを有効化",
+    "Terminal command auto execution": "ターミナルコマンドの自動実行",
+    "Always Proceed": "常に自動実行",
+    "Auto": "自動",
+    "Request Review": "確認を求める",
+    "Proceed in Sandbox": "サンドボックス内のみ自動実行",
+    "Overview": "概要",
+    "Files Changed": "変更されたファイル",
+    "Background Tasks": "バックグラウンドタスク",
+    "Artifacts": "成果物",
+    "Ask anything, @ to mention": "何でも質問してください（@ でメンション）",
+    "Ask anything, @ to mention, / for actions": "何でも質問してください（@ でメンション、/ でアクション）",
+    "Allow": "許可",
+    "Deny": "拒否",
+    "Block": "ブロック",
+    "Save": "保存",
+    "Reset": "リセット",
+    "Feeds": "フィード",
+    "Customizations": "カスタマイズ",
+    "Customize": "カスタマイズ",
+    "Orchestrator": "オーケストレーター",
+    "Hey there, what should we build today?": "こんにちは、今日は何を作りましょうか？",
+    "Welcome back. Where should we pick up?": "おかえりなさい。どこから再開しますか？",
+    "Good to see you. What's next?": "またお会いしましたね。次は何をしますか？",
+    "Search for conversations...": "会話を検索...",
+    "Search settings": "設定を検索...",
+    "Send": "送信"
+  }
+}

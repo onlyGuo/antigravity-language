@@ -1,0 +1,2121 @@
+<!doctype html>
+<html lang="zh-CN" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Antigravity Theme Universe v4.0 — 7 大独立宇宙主题实时交互预览</title>
+  <style id="agy-base-mock">
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; background: var(--shell, #030202); color: var(--foreground, #FAF3E0); font-family: var(--default-font-family, system-ui, sans-serif); }
+    .agy-shell { display: flex; height: 100vh; width: 100vw; background: var(--shell); transition: padding 220ms cubic-bezier(0.16, 1, 0.3, 1); }
+    .agy-inset-shell { display: flex; flex: 1; height: 100%; padding: 8px; gap: var(--card-gap, 12px); overflow: hidden; }
+    [data-testid="sidebar-split"] { display: flex; flex: 1; gap: var(--card-gap, 12px); overflow: hidden; }
+    .mock-sidebar-outer { width: 256px; flex-shrink: 0; display: flex; flex-direction: column; }
+    .mock-sidebar-inner { flex: 1; display: flex; flex-direction: column; padding: 12px 10px; gap: 8px; background: var(--sidebar); }
+    .mock-traffic { display: flex; gap: 7px; align-items: center; padding: 2px 6px 8px; }
+    .mock-dot { width: 11px; height: 11px; border-radius: 999px; }
+    .mock-nav-btn { padding: 8px 10px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: var(--secondary-foreground); text-align: left; font-size: 12.5px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .mock-nav-btn:hover { background: var(--sidebar-muted); color: var(--foreground); }
+    .mock-nav-btn.bg-sidebar-secondary { background: var(--sidebar-secondary); color: var(--foreground); font-weight: 700; }
+    .mock-section-label { font-size: 11px; font-weight: 700; color: var(--muted-foreground); padding: 8px 8px 2px; letter-spacing: 0.05em; text-transform: uppercase; }
+    .agy-sheet { flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+    [data-main-content-body] { flex: 1; width: 100%; display: flex; flex-direction: column; background: var(--background); border: 1px solid var(--card-border); overflow: hidden; position: relative; }
+    .mock-topbar { height: 46px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; border-bottom: 1px solid var(--border); font-size: 13px; flex-shrink: 0; }
+    [data-testid="autoscroll-viewport"] { flex: 1; overflow-y: auto; padding: 22px 28px 150px; }
+    .mx-auto.w-full { margin: 0 auto; width: 100%; display: flex; flex-direction: column; gap: 18px; }
+    .pill-tag { padding: 4px 11px; border-radius: 999px; background: var(--secondary); color: var(--secondary-foreground); font-size: 11.5px; border: 1px solid var(--border); }
+    .bg-primary-btn { background: var(--primary); color: var(--primary-foreground); border: none; padding: 6px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .composer-wrap { position: absolute; left: 0; right: 0; bottom: 14px; padding: 0 24px; pointer-events: none; }
+    .composer-wrap .mx-auto { margin: 0 auto; pointer-events: auto; }
+    .surface-composer-card { display: flex; flex-direction: column; gap: 8px; padding: 8px 10px; }
+    .composer-input { width: 100%; border: none; background: transparent; color: var(--foreground); font-size: 14px; outline: none; resize: none; font-family: inherit; padding: 4px 6px; }
+    .composer-bar { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px; font-size: 12px; color: var(--muted-foreground); }
+    pre { padding: 14px 16px; overflow-x: auto; font-family: var(--default-mono-font-family, monospace); font-size: 12.5px; line-height: 1.55; color: var(--syntax-default-fg, var(--foreground)); margin-top: 8px; }
+    .agy-card > div { display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--border); }
+    .agy-card > div:last-child { border-bottom: none; }
+  </style>
+  <style id="agy-ui-studio-style"></style>
+</head>
+<body class="dark">
+  <canvas id="agy-fx-canvas"></canvas>
+  <div id="agy-theme-transition"></div>
+  <nav id="agy-next-rail" data-dock="top-ribbon"></nav>
+
+  <div class="agy-shell">
+    <div class="agy-inset-shell">
+      <div data-testid="sidebar-split">
+        <aside class="mock-sidebar-outer" id="sidebar-pane">
+          <div class="mock-sidebar-inner">
+            <div class="mock-traffic">
+              <span class="mock-dot" style="background:#FF5F56"></span>
+              <span class="mock-dot" style="background:#FFBD2E"></span>
+              <span class="mock-dot" style="background:#27C93F"></span>
+              <span style="margin-left:6px;font-size:12.5px;font-weight:700;">Antigravity v4.0</span>
+            </div>
+
+            <div data-testid="sidebar-navigation-items">
+              <button class="mock-nav-btn" data-testid="new-conversation-button"><span>+ 新对话</span><span style="font-size:11px;opacity:0.85;">⌘N</span></button>
+              <button class="mock-nav-btn" data-testid="feeds-button"><span>动态流</span></button>
+              <button class="mock-nav-btn" data-testid="automations-button"><span>自动化</span></button>
+              <button class="mock-nav-btn"><span>扩展与插件</span></button>
+            </div>
+
+            <div class="mock-section-label">7 大独立主题宇宙（点击即刻穿越）</div>
+            <div id="sidebar-theme-list" style="display:flex;flex-direction:column;gap:5px;overflow-y:auto;" data-testid="conversation-list-sidebar"></div>
+          </div>
+        </aside>
+
+        <main class="agy-sheet" data-sheet-inset="true">
+          <div data-main-content-body="true">
+            <header class="mock-topbar">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <strong style="color:var(--foreground);font-size:13.5px;" id="active-status-title">黑金奢华 · Obsidian &amp; Liquid Gold</strong>
+                <span class="pill-tag" id="active-fx-badge">✨ 流动金箔 · 顶置鎏金缎带坞</span>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <button type="button" class="pill-tag" style="cursor:pointer;" id="toggle-fx-btn">✨ 动态粒子：开启</button>
+                <button type="button" class="bg-primary-btn" id="open-modal-btn">✦ 主题宇宙画廊</button>
+              </div>
+            </header>
+
+            <div data-testid="autoscroll-viewport">
+              <div class="mx-auto w-full">
+                <div data-testid="home-greeting" style="display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:4px;">
+                  <h1 style="font-size:1.95rem;">嗨，xiatian，今天我们构建点什么？</h1>
+                  <div id="agy-home-launchpad">
+                    <div class="agy-home-modebar" id="home-modebar"></div>
+                    <div class="agy-launchpad-grid">
+                      <button class="agy-launchpad-card" data-cmd="/plan ">
+                        <div class="agy-launchpad-icon"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><path d="M9 3h6v4H9z"/></svg></div>
+                        <div><div class="agy-launchpad-title"><span>架构规划</span><span class="agy-launchpad-cmd">/plan</span></div><div class="agy-launchpad-desc">先拆解步骤对齐蓝图，再稳健执行复杂改动</div></div>
+                      </button>
+                      <button class="agy-launchpad-card" data-cmd="/boost ">
+                        <div class="agy-launchpad-icon"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+                        <div><div class="agy-launchpad-title"><span>深度攻坚</span><span class="agy-launchpad-cmd">/boost</span></div><div class="agy-launchpad-desc">多视角深度推理、架构推演与严密验证</div></div>
+                      </button>
+                      <button class="agy-launchpad-card" data-cmd="/goal ">
+                        <div class="agy-launchpad-icon"><svg viewBox="0 0 24 24"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z"/><path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg></div>
+                        <div><div class="agy-launchpad-title"><span>无人值守目标</span><span class="agy-launchpad-cmd">/goal</span></div><div class="agy-launchpad-desc">持续自主推进与自检闭环，直至彻底达成目标</div></div>
+                      </button>
+                      <button class="agy-launchpad-card" data-cmd="/teamwork ">
+                        <div class="agy-launchpad-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg></div>
+                        <div><div class="agy-launchpad-title"><span>多智能体协作</span><span class="agy-launchpad-cmd">/teamwork</span></div><div class="agy-launchpad-desc">组建智能体团队并行分工处理大型工程任务</div></div>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div style="display:flex;justify-content:flex-end;">
+                  <div data-testid="user-message-bubble" style="max-width:78%;font-size:14px;line-height:1.6;">
+                    不要统一模板，不要明暗切换！我要每一款主题都是完全独立的风格、布局、导航与动态特效！
+                  </div>
+                </div>
+
+                <div data-testid="agent-response" style="display:flex;flex-direction:column;gap:10px;">
+                  <div data-testid="thinking-collapsible-trigger" style="display:inline-flex;align-items:center;gap:6px;width:fit-content;font-size:12px;color:var(--muted-foreground);">
+                    <span>✦ Theme Universe v4.0 已就绪 · 点击左侧任意主题体验完全不同的布局与实时粒子动效</span>
+                  </div>
+                  <p style="font-size:14.5px;color:var(--foreground);">
+                    每一款主题均拥有<strong>完全独立的窗体布局、导航形态（顶置鎏金缎带 / 底部水晶坞 / 左侧朱红仪仗柱 / 底部 tmux 黑客栏 / 斜切赛博机甲轨 / 底部星际轨道胶囊 / 左侧樱色画廊轨）</strong>与<strong>实时动态粒子引擎</strong>：
+                  </p>
+                  <pre><span style="color:var(--syntax-comment,#64748B)"># 零文件修改启动 Antigravity 主题宇宙 v4.0</span>
+node bin/cli.js launch --lang zh-CN --theme obsidian-gold --restart</pre>
+
+                  <div class="max-w-2xl" style="margin-top:6px;">
+                    <h2 style="margin-bottom:10px;">模型与用量</h2>
+                    <div class="agy-card">
+                      <div>
+                        <div>
+                          <div style="font-weight:600;font-size:14px;">当前套餐：Google AI Pro</div>
+                          <div style="font-size:12.5px;color:var(--muted-foreground);margin-top:2px;">开启后，当模型配额耗尽时将优先使用您的可用 AI 额度。</div>
+                        </div>
+                        <button class="bg-primary-btn">查看消费记录</button>
+                      </div>
+                      <div>
+                        <div>
+                          <div style="font-weight:600;font-size:14px;">主控模型 (Orchestrator)</div>
+                          <div style="font-size:12.5px;color:var(--muted-foreground);margin-top:2px;">负责制定全局方案与架构审查，搭配高速执行模型。</div>
+                        </div>
+                        <span class="pill-tag">Gemini 4 Neon · High</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="composer-wrap" data-testid="agent-input-box">
+              <div class="mx-auto">
+                <div class="surface-composer">
+                  <div class="surface-composer-card">
+                    <textarea id="composer-box" class="composer-input" rows="2" placeholder="输入任何问题，@ 引用上下文，点击不同主题感受截然不同的布局与动效..."></textarea>
+                    <div class="composer-bar" data-testid="input-box-bottom-toolbar">
+                      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                        <span class="pill-tag">Gemini 4 Neon Medium</span>
+                        <span id="agy-composer-hud"><span class="agy-hud-metric"><span>Gemini </span><span class="agy-hud-val">86%/92%</span></span><span class="agy-hud-sep">·</span><span class="agy-hud-metric"><span>Claude/GPT </span><span class="agy-hud-val">97%/74%</span></span><span class="agy-hud-sep">·</span><span class="agy-hud-metric"><span>上下文 </span><span class="agy-hud-val">18%</span></span></span>
+                      </div>
+                      <div data-testid="chat-composer-send-wrapper">
+                        <button class="bg-primary-btn">发送 ↵</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <div class="agy-studio-backdrop" id="backdrop">
+    <div class="agy-universe-modal" onclick="event.stopPropagation()">
+      <div class="agy-bento-header">
+        <div>
+          <div style="font-size:16px;font-weight:700;">✦ Antigravity 主题宇宙画廊 (v4.0)</div>
+          <div style="font-size:12px;color:var(--muted-foreground);margin-top:2px;">每款主题都是独立设计的视觉世界、专属布局骨架与动态粒子特效</div>
+        </div>
+        <button id="close-modal" style="width:30px;height:30px;border-radius:999px;border:1px solid var(--border);background:var(--background);color:var(--foreground);cursor:pointer;">✕</button>
+      </div>
+      <div class="agy-bento-body">
+        <div class="agy-universe-grid" id="modal-theme-grid"></div>
+      </div>
+      <div class="agy-bento-footer">
+        <span>快捷键：⌘⌥U 主题宇宙 · ⌘⌥Z 禅意专注</span>
+        <span>7 Bespoke Independent Worlds · 120fps Zero-Lag</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="agy-studio-toast" id="toast"></div>
+
+  <script>
+    const __mods = {};
+    (function(module, exports) {
+'use strict';
+
+/**
+ * Antigravity Theme Universe v4.0 — Completely Independent Bespoke Editions.
+ *
+ * Design Philosophy:
+ * - NO generic Light/Dark mode toggle: every theme owns its deliberate base atmosphere (`baseMode`).
+ * - NO shared uniform layout: every theme defines its OWN layout geometry, dock form factor,
+ *   corner radius language, typography, animations, and live Ambient FX particle engine.
+ * - INVARIANT: `--background` in every bespoke theme MUST be a 6-digit `#RRGGBB` hex string
+ *   so Antigravity's native Electron curtain syncs seamlessly.
+ */
+
+const DEFAULT_UI_CONFIG = {
+  enabled: true,
+  theme: 'obsidian-gold',
+  fxEnabled: true, // Live GPU-lightweight particle & ambient motion FX
+  progressiveProjects: true, // Collapse project list by default; click a project to drill in
+  showTelemetryHud: true, // Show 5h quota, 7d quota & live context % in composer footer
+  fontScale: 1.0, // 0.90 .. 1.15
+  homeLaunchpad: true, // Mount themed Home workflow launchpad
+  codeBlockEnhancer: true,
+  quickScrollNav: true,
+  zenMode: false,
+  customCss: '',
+};
+
+const THEMES = [
+  {
+    id: 'obsidian-gold',
+    name: 'Obsidian & Liquid Gold',
+    nameZh: '黑金奢华',
+    badge: '尊享黑金',
+    fxTag: '✨ 切角鎏金装甲 · 流动金丝星尘',
+    fxTagEn: 'Beveled Gold Armor · Flowing Gold Silk',
+    description: 'Beveled octagonal 24K gold armor frames, floating icon rail, pure project drawer & flowing gold silk waves.',
+    descriptionZh: '切角鎏金双层装甲框、悬浮极简图标轨、纯净渐进项目栏、流动金丝星尘背景与 24K 立体金徽。',
+    baseMode: 'dark',
+    dockStyle: 'left-gold-rail',
+    fxType: 'gold-dust',
+    preview: {
+      bg: '#0C0A08',
+      shell: '#050403',
+      card: '#15110C',
+      primary: '#E5B84B',
+      accent: '#FDE08D',
+      layoutHint: 'left-gold-rail',
+    },
+    tokens: {
+      '--background': '#080706',
+      '--foreground': '#FAF3E0',
+      '--primary': '#E5B84B',
+      '--primary-foreground': '#140F04',
+      '--accent': '#F7D57E',
+      '--shell': '#030202',
+      '--sidebar': '#0D0B08',
+      '--sidebar-secondary': 'rgb(229 184 75 / 0.16)',
+      '--sidebar-muted': 'rgb(247 213 126 / 0.06)',
+      '--secondary': 'rgb(229 184 75 / 0.11)',
+      '--secondary-foreground': '#E7D8B4',
+      '--muted': 'rgb(229 184 75 / 0.06)',
+      '--muted-foreground': '#A89772',
+      '--placeholder': '#6E6146',
+      '--card': '#13100C',
+      '--card-border': 'rgb(229 184 75 / 0.24)',
+      '--border': 'rgb(229 184 75 / 0.14)',
+      '--glass': '#16120D',
+      '--glass-border': 'rgb(247 213 126 / 0.34)',
+      '--glass-highlight': 'rgb(253 230 138 / 0.16)',
+      '--scrim': 'rgb(2 2 1 / 0.78)',
+      '--content': '#080706',
+      '--home-glow': 'rgb(229 184 75 / 0.22)',
+      '--link': '#F7D57E',
+      '--success': '#34D399',
+      '--warning': '#FBBF24',
+      '--error': '#F87171',
+      '--code-foreground': '#FDE68A',
+      '--syntax-default-fg': '#F5ECD7',
+      '--syntax-comment': '#7D6F55',
+      '--syntax-keyword': '#F5B041',
+      '--syntax-function': '#FDE08D',
+      '--syntax-string': '#A3E635',
+      '--syntax-number': '#FB923C',
+      '--syntax-operator': '#E5B84B',
+      '--syntax-class-name': '#F9A8D4',
+      '--syntax-property': '#FCD34D',
+      '--syntax-variable': '#FCA5A5',
+      '--syntax-punctuation': '#B5A482',
+      '--syntax-tag': '#F87171',
+    },
+  },
+  {
+    id: 'prism-crystal',
+    name: 'Frost Crystal Palace',
+    nameZh: '冰雪水晶',
+    badge: '冰晶雪域',
+    fxTag: '❄️ 卡片积雪帽 · 四角冰晶雪花',
+    fxTagEn: 'Snow-Capped Cards · Frost Crystal Spires',
+    description: 'Translucent glacier crystal glass with snow-capped buttons & cards, corner ice spires, frost filigree & falling snow.',
+    descriptionZh: '按钮与卡片顶部覆雪造型、四角冰晶棱柱与霜花纹饰、左侧悬浮冰晶图标轨与飘落冰晶雪花。',
+    baseMode: 'light',
+    dockStyle: 'left-crystal-rail',
+    fxType: 'crystal-prism',
+    preview: {
+      bg: '#EEF5FF',
+      shell: '#D6E8FF',
+      card: '#F7FBFF',
+      primary: '#4A90E2',
+      accent: '#93C5FD',
+      layoutHint: 'left-crystal-rail',
+    },
+    tokens: {
+      '--background': '#F4F8FF',
+      '--foreground': '#0F172A',
+      '--primary': '#6366F1',
+      '--primary-foreground': '#FFFFFF',
+      '--accent': '#EC4899',
+      '--shell': '#DCE8FF',
+      '--sidebar': '#EEF4FF',
+      '--sidebar-secondary': 'rgb(99 102 241 / 0.13)',
+      '--sidebar-muted': 'rgb(56 189 248 / 0.08)',
+      '--secondary': 'rgb(99 102 241 / 0.08)',
+      '--secondary-foreground': '#334155',
+      '--muted': 'rgb(99 102 241 / 0.05)',
+      '--muted-foreground': '#5B6B8A',
+      '--placeholder': '#8FA1C2',
+      '--card': '#FFFFFF',
+      '--card-border': 'rgb(99 102 241 / 0.18)',
+      '--border': 'rgb(56 189 248 / 0.18)',
+      '--glass': '#FFFFFF',
+      '--glass-border': 'rgb(168 85 247 / 0.28)',
+      '--glass-highlight': 'rgb(255 255 255 / 0.98)',
+      '--scrim': 'rgb(30 41 59 / 0.36)',
+      '--content': '#F4F8FF',
+      '--home-glow': 'rgb(56 189 248 / 0.22)',
+      '--link': '#4F46E5',
+      '--success': '#059669',
+      '--warning': '#D97706',
+      '--error': '#E11D48',
+      '--code-foreground': '#6D28D9',
+      '--syntax-default-fg': '#1E293B',
+      '--syntax-comment': '#64748B',
+      '--syntax-keyword': '#9333EA',
+      '--syntax-function': '#2563EB',
+      '--syntax-string': '#059669',
+      '--syntax-number': '#D97706',
+      '--syntax-operator': '#0284C7',
+      '--syntax-class-name': '#DB2777',
+      '--syntax-property': '#4F46E5',
+      '--syntax-variable': '#E11D48',
+      '--syntax-punctuation': '#64748B',
+      '--syntax-tag': '#E11D48',
+    },
+  },
+  {
+    id: 'imperial-crimson',
+    name: 'Imperial Crimson & Gold',
+    nameZh: '大红大金',
+    badge: '盛世朱红',
+    fxTag: '🏮 朱红鎏金柱 · 飞升金火星火',
+    fxTagEn: 'Vermilion Pillar · Rising Gold Sparks',
+    description: 'Palace vermilion lacquer, blazing imperial gold double-borders, left ceremonial pillar dock & rising golden embers.',
+    descriptionZh: '故宫朱红大漆配耀眼赤金双框，左侧朱漆鎏金仪仗柱、印章式对话卡片与飞升金火星雨。',
+    baseMode: 'dark',
+    dockStyle: 'left-pillar',
+    fxType: 'crimson-sparks',
+    preview: {
+      bg: '#1E0507',
+      shell: '#110203',
+      card: '#2E090C',
+      primary: '#F59E0B',
+      accent: '#EF4444',
+      layoutHint: 'left-pillar',
+    },
+    tokens: {
+      '--background': '#1E0507',
+      '--foreground': '#FFF5E1',
+      '--primary': '#F5B324',
+      '--primary-foreground': '#260406',
+      '--accent': '#FF3B30',
+      '--shell': '#110203',
+      '--sidebar': '#26070A',
+      '--sidebar-secondary': 'rgb(245 179 36 / 0.20)',
+      '--sidebar-muted': 'rgb(255 59 48 / 0.10)',
+      '--secondary': 'rgb(239 68 68 / 0.18)',
+      '--secondary-foreground': '#FDE6C4',
+      '--muted': 'rgb(245 179 36 / 0.08)',
+      '--muted-foreground': '#D9A78B',
+      '--placeholder': '#996452',
+      '--card': '#2E090D',
+      '--card-border': 'rgb(245 179 36 / 0.34)',
+      '--border': 'rgb(245 179 36 / 0.20)',
+      '--glass': '#360B10',
+      '--glass-border': 'rgb(253 224 71 / 0.42)',
+      '--glass-highlight': 'rgb(253 224 71 / 0.16)',
+      '--scrim': 'rgb(14 2 3 / 0.78)',
+      '--content': '#1E0507',
+      '--home-glow': 'rgb(239 68 68 / 0.28)',
+      '--link': '#FDE047',
+      '--success': '#4ADE80',
+      '--warning': '#FDE047',
+      '--error': '#FF6B6B',
+      '--code-foreground': '#FDE047',
+      '--syntax-default-fg': '#FFF1D6',
+      '--syntax-comment': '#A66D5B',
+      '--syntax-keyword': '#FDE047',
+      '--syntax-function': '#FB923C',
+      '--syntax-string': '#86EFAC',
+      '--syntax-number': '#FCD34D',
+      '--syntax-operator': '#FCA5A5',
+      '--syntax-class-name': '#F9A8D4',
+      '--syntax-property': '#FDE68A',
+      '--syntax-variable': '#FDA4AF',
+      '--syntax-punctuation': '#D6A28A',
+      '--syntax-tag': '#FF6B6B',
+    },
+  },
+  {
+    id: 'matrix-hacker',
+    name: 'Matrix Zero-Day Terminal',
+    nameZh: '矩阵黑客',
+    badge: '极客终端',
+    fxTag: '🟩 实时代码雨 · 底部 tmux 状态栏',
+    fxTagEn: 'Live Matrix Rain · Bottom tmux HUD',
+    description: 'Zero-radius pitch-black CRT cyberdeck with live Matrix digital rain, scanlines, monospace everywhere & tmux bottom bar.',
+    descriptionZh: '零圆角纯黑 CRT 终端界面、实时下落矩阵代码雨、全等宽黑客字体、扫描线滤镜与底部 tmux 指挥条。',
+    baseMode: 'dark',
+    dockStyle: 'bottom-tmux',
+    fxType: 'matrix-rain',
+    preview: {
+      bg: '#030804',
+      shell: '#010402',
+      card: '#061209',
+      primary: '#00FF66',
+      accent: '#00F0FF',
+      layoutHint: 'bottom-tmux',
+    },
+    tokens: {
+      '--background': '#030804',
+      '--foreground': '#D7FFE3',
+      '--primary': '#00FF66',
+      '--primary-foreground': '#021207',
+      '--accent': '#00F0FF',
+      '--shell': '#010402',
+      '--sidebar': '#040C06',
+      '--sidebar-secondary': 'rgb(0 255 102 / 0.16)',
+      '--sidebar-muted': 'rgb(0 255 102 / 0.06)',
+      '--secondary': 'rgb(0 255 102 / 0.10)',
+      '--secondary-foreground': '#9FFFC0',
+      '--muted': 'rgb(0 255 102 / 0.06)',
+      '--muted-foreground': '#4EA86D',
+      '--placeholder': '#2B6E43',
+      '--card': '#061209',
+      '--card-border': 'rgb(0 255 102 / 0.30)',
+      '--border': 'rgb(0 255 102 / 0.18)',
+      '--glass': '#07160B',
+      '--glass-border': 'rgb(0 255 102 / 0.45)',
+      '--glass-highlight': 'rgb(0 255 102 / 0.12)',
+      '--scrim': 'rgb(0 4 1 / 0.84)',
+      '--content': '#030804',
+      '--home-glow': 'rgb(0 255 102 / 0.20)',
+      '--link': '#00F0FF',
+      '--success': '#00FF66',
+      '--warning': '#FACC15',
+      '--error': '#FF3355',
+      '--code-foreground': '#00FF66',
+      '--syntax-default-fg': '#C8FFD9',
+      '--syntax-comment': '#3A7D50',
+      '--syntax-keyword': '#00FF66',
+      '--syntax-function': '#00F0FF',
+      '--syntax-string': '#A3FF12',
+      '--syntax-number': '#FACC15',
+      '--syntax-operator': '#00FF66',
+      '--syntax-class-name': '#38BDF8',
+      '--syntax-property': '#6EE7B7',
+      '--syntax-variable': '#86EFAC',
+      '--syntax-punctuation': '#4ADE80',
+      '--syntax-tag': '#00F0FF',
+    },
+  },
+  {
+    id: 'cyberpunk-neon',
+    name: 'Cyberpunk 2099 Overdrive',
+    nameZh: '赛博霓虹',
+    badge: '夜之城极客',
+    fxTag: '⚡ 切角机甲轨 · 流光霓虹脉冲',
+    fxTagEn: 'Chamfered Cyber-Rail · Neon Plasma Beam',
+    description: 'High-voltage magenta & cyber-cyan HUD with chamfered polygon armor cards, synthwave grid & animated plasma borders.',
+    descriptionZh: '高能洋红与电光青双霓虹机甲界面，斜切多边形装甲按钮、流光脉冲输入框与赛博地平线网格。',
+    baseMode: 'dark',
+    dockStyle: 'left-cyber',
+    fxType: 'cyber-sparks',
+    preview: {
+      bg: '#0A0516',
+      shell: '#05020C',
+      card: '#130A26',
+      primary: '#FF007F',
+      accent: '#00F0FF',
+      layoutHint: 'left-cyber',
+    },
+    tokens: {
+      '--background': '#0A0516',
+      '--foreground': '#F8F4FF',
+      '--primary': '#FF007F',
+      '--primary-foreground': '#FFFFFF',
+      '--accent': '#00F0FF',
+      '--shell': '#05020C',
+      '--sidebar': '#0E071E',
+      '--sidebar-secondary': 'rgb(255 0 127 / 0.20)',
+      '--sidebar-muted': 'rgb(0 240 255 / 0.08)',
+      '--secondary': 'rgb(0 240 255 / 0.12)',
+      '--secondary-foreground': '#D6F8FF',
+      '--muted': 'rgb(255 0 127 / 0.07)',
+      '--muted-foreground': '#A78BFA',
+      '--placeholder': '#6D54A3',
+      '--card': '#130A26',
+      '--card-border': 'rgb(0 240 255 / 0.30)',
+      '--border': 'rgb(255 0 127 / 0.22)',
+      '--glass': '#170D2E',
+      '--glass-border': 'rgb(0 240 255 / 0.48)',
+      '--glass-highlight': 'rgb(255 0 127 / 0.18)',
+      '--scrim': 'rgb(4 1 10 / 0.80)',
+      '--content': '#0A0516',
+      '--home-glow': 'rgb(255 0 127 / 0.24)',
+      '--link': '#00F0FF',
+      '--success': '#00FF9D',
+      '--warning': '#FFE600',
+      '--error': '#FF2A6D',
+      '--code-foreground': '#00F0FF',
+      '--syntax-default-fg': '#F3E8FF',
+      '--syntax-comment': '#6E569E',
+      '--syntax-keyword': '#FF007F',
+      '--syntax-function': '#00F0FF',
+      '--syntax-string': '#FFE600',
+      '--syntax-number': '#FF6B00',
+      '--syntax-operator': '#00F0FF',
+      '--syntax-class-name': '#C084FC',
+      '--syntax-property': '#67E8F9',
+      '--syntax-variable': '#F472B6',
+      '--syntax-punctuation': '#A78BFA',
+      '--syntax-tag': '#FF007F',
+    },
+  },
+  {
+    id: 'velvet-nebula',
+    name: 'Cosmic Nebula Orbit',
+    nameZh: '深空星海',
+    badge: '失重宇宙',
+    fxTag: '🌌 实时深空星轨 · 底部轨道胶囊',
+    fxTagEn: 'Live Starfield & Meteors · Orbital Capsule',
+    description: 'Zero-gravity floating orbital islands drifting over a live deep-space starfield & shooting meteor canvas.',
+    descriptionZh: '深邃星海背景配流星划过，28px 失重悬浮太空岛、紫青星云极光与弹性阻尼交互动效。',
+    baseMode: 'dark',
+    dockStyle: 'bottom-orbital',
+    fxType: 'starfield',
+    preview: {
+      bg: '#070918',
+      shell: '#03040B',
+      card: '#10142D',
+      primary: '#8B5CF6',
+      accent: '#38BDF8',
+      layoutHint: 'bottom-orbital',
+    },
+    tokens: {
+      '--background': '#070918',
+      '--foreground': '#EEF2FF',
+      '--primary': '#8B5CF6',
+      '--primary-foreground': '#FFFFFF',
+      '--accent': '#38BDF8',
+      '--shell': '#03040B',
+      '--sidebar': '#0B0E22',
+      '--sidebar-secondary': 'rgb(139 92 246 / 0.22)',
+      '--sidebar-muted': 'rgb(56 189 248 / 0.08)',
+      '--secondary': 'rgb(139 92 246 / 0.14)',
+      '--secondary-foreground': '#C7D2FE',
+      '--muted': 'rgb(139 92 246 / 0.08)',
+      '--muted-foreground': '#8E99C7',
+      '--placeholder': '#58628E',
+      '--card': '#10142D',
+      '--card-border': 'rgb(139 92 246 / 0.26)',
+      '--border': 'rgb(139 92 246 / 0.16)',
+      '--glass': '#141938',
+      '--glass-border': 'rgb(56 189 248 / 0.34)',
+      '--glass-highlight': 'rgb(255 255 255 / 0.10)',
+      '--scrim': 'rgb(2 3 10 / 0.78)',
+      '--content': '#070918',
+      '--home-glow': 'rgb(139 92 246 / 0.26)',
+      '--link': '#38BDF8',
+      '--success': '#34D399',
+      '--warning': '#FBBF24',
+      '--error': '#FB7185',
+      '--code-foreground': '#A5B4FC',
+      '--syntax-default-fg': '#E0E7FF',
+      '--syntax-comment': '#636D99',
+      '--syntax-keyword': '#C084FC',
+      '--syntax-function': '#38BDF8',
+      '--syntax-string': '#34D399',
+      '--syntax-number': '#FBBF24',
+      '--syntax-operator': '#F472B6',
+      '--syntax-class-name': '#F472B6',
+      '--syntax-property': '#93C5FD',
+      '--syntax-variable': '#FDA4AF',
+      '--syntax-punctuation': '#94A3B8',
+      '--syntax-tag': '#FB7185',
+    },
+  },
+  {
+    id: 'sakura-glass',
+    name: 'Sakura Moonlit Atelier',
+    nameZh: '樱落浮世',
+    badge: '和风樱雪',
+    fxTag: '🌸 飘落樱花瓣 · 左侧幽篁樱轨',
+    fxTagEn: 'Drifting Sakura Petals · Zen Blossom Rail',
+    description: 'Moonlit plum-velvet sanctuary with drifting pink sakura petals, rose-gold ribbons & serene editorial rhythm.',
+    descriptionZh: '夜樱绯影与月白柔光，实时飘落旋转樱花花瓣、AI 回复左侧樱色丝带与温润和风画室布局。',
+    baseMode: 'dark',
+    dockStyle: 'left-blossom',
+    fxType: 'sakura-petals',
+    preview: {
+      bg: '#160B12',
+      shell: '#0B0509',
+      card: '#22111C',
+      primary: '#FB7185',
+      accent: '#FDE68A',
+      layoutHint: 'left-blossom',
+    },
+    tokens: {
+      '--background': '#160B12',
+      '--foreground': '#FFF1F5',
+      '--primary': '#FB7185',
+      '--primary-foreground': '#24070E',
+      '--accent': '#FDBA74',
+      '--shell': '#0B0509',
+      '--sidebar': '#1C0E17',
+      '--sidebar-secondary': 'rgb(251 113 133 / 0.20)',
+      '--sidebar-muted': 'rgb(254 205 211 / 0.06)',
+      '--secondary': 'rgb(251 113 133 / 0.13)',
+      '--secondary-foreground': '#FFE4E6',
+      '--muted': 'rgb(251 113 133 / 0.07)',
+      '--muted-foreground': '#C99AA9',
+      '--placeholder': '#8A5D6C',
+      '--card': '#22111C',
+      '--card-border': 'rgb(251 113 133 / 0.26)',
+      '--border': 'rgb(254 205 211 / 0.14)',
+      '--glass': '#291522',
+      '--glass-border': 'rgb(253 164 175 / 0.36)',
+      '--glass-highlight': 'rgb(255 241 242 / 0.10)',
+      '--scrim': 'rgb(10 4 8 / 0.76)',
+      '--content': '#160B12',
+      '--home-glow': 'rgb(251 113 133 / 0.24)',
+      '--link': '#FDA4AF',
+      '--success': '#6EE7B7',
+      '--warning': '#FDE68A',
+      '--error': '#F43F5E',
+      '--code-foreground': '#FDA4AF',
+      '--syntax-default-fg': '#FFE4E6',
+      '--syntax-comment': '#946575',
+      '--syntax-keyword': '#FB7185',
+      '--syntax-function': '#FDE68A',
+      '--syntax-string': '#6EE7B7',
+      '--syntax-number': '#FDBA74',
+      '--syntax-operator': '#F472B6',
+      '--syntax-class-name': '#C4B5FD',
+      '--syntax-property': '#FDA4AF',
+      '--syntax-variable': '#FECDD3',
+      '--syntax-punctuation': '#C99AA9',
+      '--syntax-tag': '#FB7185',
+    },
+  },
+  {
+    id: 'bamboo-grove',
+    name: 'Emerald Bamboo Grove',
+    nameZh: '翠影竹林',
+    badge: '竹韵清风',
+    fxTag: '🎋 摇曳翠竹画卷 · 飘落竹叶晨光',
+    fxTagEn: 'Swaying Bamboo Grove · Drifting Leaves',
+    description: 'Misty jade mountains, swaying layered bamboo stalks, morning sunbeams & drifting emerald bamboo leaves.',
+    descriptionZh: '层叠摇曳翠竹、晨雾远山与斜射金光，实时飘落青翠竹叶与温润青玉悬浮玻璃。',
+    baseMode: 'dark',
+    dockStyle: 'left-bamboo',
+    fxType: 'bamboo-leaves',
+    preview: {
+      bg: '#081710',
+      shell: '#040C08',
+      card: '#0E2419',
+      primary: '#10B981',
+      accent: '#A3E635',
+      layoutHint: 'left-bamboo',
+    },
+    tokens: {
+      '--background': '#081710',
+      '--foreground': '#ECFDF5',
+      '--primary': '#10B981',
+      '--primary-foreground': '#032016',
+      '--accent': '#A3E635',
+      '--shell': '#040C08',
+      '--sidebar': '#0A1C13',
+      '--sidebar-secondary': 'rgb(16 185 129 / 0.22)',
+      '--sidebar-muted': 'rgb(167 243 208 / 0.08)',
+      '--secondary': 'rgb(16 185 129 / 0.14)',
+      '--secondary-foreground': '#D1FAE5',
+      '--muted': 'rgb(16 185 129 / 0.08)',
+      '--muted-foreground': '#86B8A3',
+      '--placeholder': '#53826E',
+      '--card': '#0E2419',
+      '--card-border': 'rgb(52 211 153 / 0.30)',
+      '--border': 'rgb(52 211 153 / 0.18)',
+      '--glass': '#112B1E',
+      '--glass-border': 'rgb(163 230 53 / 0.34)',
+      '--glass-highlight': 'rgb(236 253 245 / 0.12)',
+      '--scrim': 'rgb(2 10 6 / 0.78)',
+      '--content': '#081710',
+      '--home-glow': 'rgb(16 185 129 / 0.24)',
+      '--link': '#34D399',
+      '--success': '#34D399',
+      '--warning': '#FBBF24',
+      '--error': '#FB7185',
+      '--code-foreground': '#6EE7B7',
+    },
+  },
+  {
+    id: 'ink-wash',
+    name: 'Shan-Shui Ink Wash',
+    nameZh: '丹青水墨',
+    badge: '宣纸国风',
+    fxTag: '🖌️ 水墨远山宣纸 · 朱红印章留白',
+    fxTagEn: 'Ink-Wash Mountains · Xuan Paper & Seal',
+    description: 'Warm Xuan rice-paper canvas with layered Chinese ink-wash mountains, vermilion seal accents & calligraphy serif.',
+    descriptionZh: '温润宣纸底色配层叠远山近黛、朱红印章点缀与古典宋体排版，尽显国风雅韵。',
+    baseMode: 'light',
+    dockStyle: 'left-ink',
+    fxType: 'ink-mist',
+    preview: {
+      bg: '#F3EDE2',
+      shell: '#E5DCCB',
+      card: '#FAF6EE',
+      primary: '#B91C1C',
+      accent: '#292524',
+      layoutHint: 'left-ink',
+    },
+    tokens: {
+      '--background': '#F3EDE2',
+      '--foreground': '#1C1917',
+      '--primary': '#B91C1C',
+      '--primary-foreground': '#FFFBEB',
+      '--accent': '#44403C',
+      '--shell': '#E5DCCB',
+      '--sidebar': '#EFE7D8',
+      '--sidebar-secondary': 'rgb(185 28 28 / 0.12)',
+      '--sidebar-muted': 'rgb(28 25 23 / 0.06)',
+      '--secondary': 'rgb(28 25 23 / 0.07)',
+      '--secondary-foreground': '#292524',
+      '--muted': 'rgb(28 25 23 / 0.045)',
+      '--muted-foreground': '#57534E',
+      '--placeholder': '#8C857B',
+      '--card': '#FAF6EE',
+      '--card-border': 'rgb(28 25 23 / 0.16)',
+      '--border': 'rgb(28 25 23 / 0.12)',
+      '--glass': '#FCF9F2',
+      '--glass-border': 'rgb(185 28 28 / 0.24)',
+      '--glass-highlight': 'rgb(255 255 255 / 0.90)',
+      '--scrim': 'rgb(28 25 23 / 0.36)',
+      '--content': '#F3EDE2',
+      '--home-glow': 'rgb(185 28 28 / 0.08)',
+      '--link': '#991B1B',
+      '--success': '#15803D',
+      '--warning': '#B45309',
+      '--error': '#DC2626',
+      '--code-foreground': '#7F1D1D',
+    },
+  },
+  {
+    id: 'spring-festival',
+    name: 'Lunar New Year Gala',
+    nameZh: '喜庆新春',
+    badge: '岁岁欢腾',
+    fxTag: '🏮 摇曳红灯笼 · 实时绽放金红烟花',
+    fxTagEn: 'Swaying Red Lanterns · Live Fireworks',
+    description: 'Festive New Year crimson night with swaying glowing red lanterns, live blooming golden fireworks & gilded frames.',
+    descriptionZh: '高挂摇曳红灯笼配金穗流苏、夜空实时绽放绚丽烟花与年味赤金边框，满屏喜庆氛围。',
+    baseMode: 'dark',
+    dockStyle: 'left-lantern',
+    fxType: 'fireworks',
+    preview: {
+      bg: '#240507',
+      shell: '#150203',
+      card: '#36090C',
+      primary: '#FBBF24',
+      accent: '#EF4444',
+      layoutHint: 'left-lantern',
+    },
+    tokens: {
+      '--background': '#240507',
+      '--foreground': '#FFF7E6',
+      '--primary': '#FBBF24',
+      '--primary-foreground': '#2B0507',
+      '--accent': '#FF453A',
+      '--shell': '#150203',
+      '--sidebar': '#2E070A',
+      '--sidebar-secondary': 'rgb(251 191 36 / 0.22)',
+      '--sidebar-muted': 'rgb(239 68 68 / 0.12)',
+      '--secondary': 'rgb(239 68 68 / 0.20)',
+      '--secondary-foreground': '#FDE6C4',
+      '--muted': 'rgb(251 191 36 / 0.09)',
+      '--muted-foreground': '#E5B499',
+      '--placeholder': '#A36B58',
+      '--card': '#36090C',
+      '--card-border': 'rgb(251 191 36 / 0.42)',
+      '--border': 'rgb(251 191 36 / 0.22)',
+      '--glass': '#400B0F',
+      '--glass-border': 'rgb(253 224 71 / 0.48)',
+      '--glass-highlight': 'rgb(254 240 138 / 0.18)',
+      '--scrim': 'rgb(16 2 3 / 0.78)',
+      '--content': '#240507',
+      '--home-glow': 'rgb(239 68 68 / 0.34)',
+      '--link': '#FDE047',
+      '--success': '#4ADE80',
+      '--warning': '#FDE047',
+      '--error': '#FF6B6B',
+      '--code-foreground': '#FEF08A',
+    },
+  },
+  {
+    id: 'red-heritage',
+    name: 'Red Heritage Solemn',
+    nameZh: '红色党政',
+    badge: '庄重典雅',
+    fxTag: '🚩 红绸飘带晨晖 · 庄重金红政务框',
+    fxTagEn: 'Crimson Silk Ribbon · Radiant Gold Rays',
+    description: 'Solemn institutional crimson & ceremonial gold with flowing red silk banners, radiant sunburst & formal clarity.',
+    descriptionZh: '庄重大气正红底色配流动红绸飘带、金色晨晖光束与典雅方正政务卡片，沉稳清晰。',
+    baseMode: 'dark',
+    dockStyle: 'left-heritage',
+    fxType: 'heritage-rays',
+    preview: {
+      bg: '#2A0608',
+      shell: '#190304',
+      card: '#3B0A0D',
+      primary: '#EAB308',
+      accent: '#DC2626',
+      layoutHint: 'left-heritage',
+    },
+    tokens: {
+      '--background': '#2A0608',
+      '--foreground': '#FFFBF0',
+      '--primary': '#EAB308',
+      '--primary-foreground': '#260406',
+      '--accent': '#DC2626',
+      '--shell': '#190304',
+      '--sidebar': '#34080B',
+      '--sidebar-secondary': 'rgb(234 179 8 / 0.22)',
+      '--sidebar-muted': 'rgb(255 255 255 / 0.06)',
+      '--secondary': 'rgb(220 38 38 / 0.22)',
+      '--secondary-foreground': '#FEF3C7',
+      '--muted': 'rgb(234 179 8 / 0.08)',
+      '--muted-foreground': '#E2B8A3',
+      '--placeholder': '#9E6E5D',
+      '--card': '#3B0A0D',
+      '--card-border': 'rgb(234 179 8 / 0.44)',
+      '--border': 'rgb(234 179 8 / 0.22)',
+      '--glass': '#450C10',
+      '--glass-border': 'rgb(250 204 21 / 0.48)',
+      '--glass-highlight': 'rgb(254 249 195 / 0.16)',
+      '--scrim': 'rgb(18 2 4 / 0.80)',
+      '--content': '#2A0608',
+      '--home-glow': 'rgb(234 179 8 / 0.24)',
+      '--link': '#FACC15',
+      '--success': '#4ADE80',
+      '--warning': '#FDE047',
+      '--error': '#FCA5A5',
+      '--code-foreground': '#FEF08A',
+    },
+  },
+  {
+    id: 'rainy-glass',
+    name: 'Rainy Night Window',
+    nameZh: '雨夜窗棂',
+    badge: '雨滴玻璃',
+    fxTag: '🌧️ 真实重力滚落水珠 · 夜雨柔焦光斑',
+    fxTagEn: 'Rolling Raindrops on Glass · City Bokeh',
+    description: 'Moody midnight city bokeh seen through rainy glass with realistic gravity-rolling water droplets & glistening wet trails.',
+    descriptionZh: '窗外夜雨城市霓虹柔焦光斑，配合玻璃表面真实重力滚落的水珠、凝结水滴与反光水痕。',
+    baseMode: 'dark',
+    dockStyle: 'left-rainy',
+    fxType: 'rain-drops',
+    preview: {
+      bg: '#0A1220',
+      shell: '#050912',
+      card: '#111D30',
+      primary: '#38BDF8',
+      accent: '#FBBF24',
+      layoutHint: 'left-rainy',
+    },
+    tokens: {
+      '--background': '#0A1220',
+      '--foreground': '#EBF5FF',
+      '--primary': '#38BDF8',
+      '--primary-foreground': '#062033',
+      '--accent': '#FBBF24',
+      '--shell': '#050912',
+      '--sidebar': '#0D1728',
+      '--sidebar-secondary': 'rgb(56 189 248 / 0.20)',
+      '--sidebar-muted': 'rgb(186 230 253 / 0.07)',
+      '--secondary': 'rgb(56 189 248 / 0.13)',
+      '--secondary-foreground': '#CFE8FF',
+      '--muted': 'rgb(56 189 248 / 0.07)',
+      '--muted-foreground': '#8BA7C7',
+      '--placeholder': '#587496',
+      '--card': '#111D30',
+      '--card-border': 'rgb(125 211 252 / 0.28)',
+      '--border': 'rgb(125 211 252 / 0.16)',
+      '--glass': '#14233A',
+      '--glass-border': 'rgb(56 189 248 / 0.36)',
+      '--glass-highlight': 'rgb(224 242 254 / 0.14)',
+      '--scrim': 'rgb(4 8 16 / 0.78)',
+      '--content': '#0A1220',
+      '--home-glow': 'rgb(56 189 248 / 0.22)',
+      '--link': '#7DD3FC',
+      '--success': '#34D399',
+      '--warning': '#FBBF24',
+      '--error': '#FB7185',
+      '--code-foreground': '#BAE6FD',
+    },
+  },
+  {
+    id: 'native-original',
+    name: 'Native Original',
+    nameZh: '原版纯净',
+    badge: '官方原生',
+    fxTag: '⚪ 零视觉覆盖 · 仅保留国际化',
+    fxTagEn: 'Stock Antigravity · i18n Only',
+    description: 'Disable all bespoke visual themes and keep stock Antigravity UI with live multi-language i18n.',
+    descriptionZh: '关闭所有个性化主题与动效，完全恢复官方原版界面，仅保留实时多语言翻译。',
+    baseMode: 'dark',
+    dockStyle: 'hidden',
+    fxType: 'none',
+    preview: {
+      bg: '#111114',
+      shell: '#070708',
+      card: '#17171C',
+      primary: '#2F71E3',
+      accent: '#60A5FA',
+      layoutHint: 'native',
+    },
+    tokens: null,
+  },
+];
+
+// Legacy v3 theme ID mapping so old user configs smoothly migrate to v4 bespoke universes
+const LEGACY_THEME_MAP = {
+  'aurora-obsidian': 'obsidian-gold',
+  'titanium-linear': 'cyberpunk-neon',
+  'cyber-jade': 'matrix-hacker',
+  'amethyst-nebula': 'velvet-nebula',
+  'solar-atelier': 'imperial-crimson',
+  'nordic-frost': 'prism-crystal',
+  'rose-quartz': 'sakura-glass',
+};
+
+function sanitizeHexColor(val) {
+  if (typeof val !== 'string') return '';
+  const trimmed = val.trim();
+  if (/^#[0-9a-fA-F]{6}$/.test(trimmed)) return trimmed.toUpperCase();
+  if (/^#[0-9a-fA-F]{3}$/.test(trimmed)) {
+    return (
+      '#' +
+      trimmed[1] + trimmed[1] +
+      trimmed[2] + trimmed[2] +
+      trimmed[3] + trimmed[3]
+    ).toUpperCase();
+  }
+  return '';
+}
+
+function normalizeUiConfig(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const validThemes = new Set(THEMES.map((t) => t.id));
+  let theme = src.theme;
+  if (theme && LEGACY_THEME_MAP[theme]) theme = LEGACY_THEME_MAP[theme];
+  if (!validThemes.has(theme)) theme = DEFAULT_UI_CONFIG.theme;
+
+  const rawScale = Number(src.fontScale);
+  const fontScale = Number.isFinite(rawScale)
+    ? Math.min(1.15, Math.max(0.9, Math.round(rawScale * 100) / 100))
+    : 1.0;
+
+  return {
+    enabled: src.enabled !== false,
+    theme,
+    fxEnabled: src.fxEnabled !== false,
+    progressiveProjects: src.progressiveProjects !== false,
+    showTelemetryHud: src.showTelemetryHud !== false,
+    fontScale,
+    homeLaunchpad: src.homeLaunchpad !== false,
+    codeBlockEnhancer: src.codeBlockEnhancer !== false,
+    quickScrollNav: src.quickScrollNav !== false,
+    zenMode: Boolean(src.zenMode),
+    customCss: typeof src.customCss === 'string' ? src.customCss.slice(0, 32000) : '',
+  };
+}
+
+function getThemeById(id) {
+  const mapped = LEGACY_THEME_MAP[id] || id;
+  return THEMES.find((t) => t.id === mapped) || THEMES[0];
+}
+
+module.exports = {
+  DEFAULT_UI_CONFIG,
+  THEMES,
+  LEGACY_THEME_MAP,
+  sanitizeHexColor,
+  normalizeUiConfig,
+  getThemeById,
+};
+
+      __mods['./themes'] = module.exports;
+    })({ exports: {} }, {});
+    (function(module, exports, require) {
+'use strict';
+
+const { getThemeById, normalizeUiConfig } = require('./themes');
+
+/**
+ * Antigravity v7.0 — Bespoke Skin Kits.
+ *
+ * Every theme owns a complete, independent skin kit:
+ *   - panel geometry (chamfer / rounded / zero-radius / hand-drawn / asymmetric)
+ *   - CSS-native vector ornaments (corner brackets, snow caps, lanterns, seals,
+ *     bamboo stalks, terminal labels, water beads, neon rings ...)
+ *   - button language (shape, material, hover physics)
+ *   - message bubble shapes & typography
+ *
+ * All ornaments are drawn with pseudo-elements + gradients/masks attached to the
+ * element itself, so they follow size changes instantly (zero JS, zero lag,
+ * CSP-safe, no DOM injected into React trees).
+ */
+
+const SIDE = '[data-testid="sidebar-split"] > :first-child > div';
+const SETS = '[data-testid="settings-sidebar"]';
+const RAIL = '#agy-next-rail';
+const COMP = 'body .surface-composer';
+const AGENT = '[data-testid="agent-response"]';
+const USER = '[data-testid="user-message-bubble"]';
+const CARD = '.agy-launchpad-card';
+const NEWBTN = '[data-testid="new-conversation-button"]';
+const SEND = '[data-testid="chat-composer-send-wrapper"] button:not(:disabled)';
+
+const ps = (arr, p) => arr.map((s) => `${s}${p}`).join(',\n');
+const sel = (arr) => arr.join(',\n');
+const PSEUDO = "content:'';position:absolute;pointer-events:none;z-index:3;";
+const MASK_RING = '-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;';
+
+const chamfer = (c) => `polygon(${c}px 0,calc(100% - ${c}px) 0,100% ${c}px,100% calc(100% - ${c}px),calc(100% - ${c}px) 100%,${c}px 100%,0 calc(100% - ${c}px),0 ${c}px)`;
+const asym = (c) => `polygon(${c}px 0,100% 0,100% calc(100% - ${c}px),calc(100% - ${c}px) 100%,0 100%,0 ${c}px)`;
+
+const diag = (deg, pos, c, col, w) => `linear-gradient(${deg}deg,transparent 50%,${col} 50%,${col} calc(50% + ${w}px),transparent calc(50% + ${w}px)) ${pos}/${c}px ${c}px no-repeat`;
+const diagonals = (c, col, w) => [
+  diag(135, 'left top', c, col, w),
+  diag(225, 'right top', c, col, w),
+  diag(315, 'right bottom', c, col, w),
+  diag(45, 'left bottom', c, col, w),
+];
+// L-brackets that start right after a chamfer cut `c` along each edge.
+const edgeBrackets = (c, L, t, col) => {
+  const g = `linear-gradient(${col},${col})`;
+  return [
+    `${g} left ${c}px top 0/${L}px ${t}px no-repeat`, `${g} left 0 top ${c}px/${t}px ${L}px no-repeat`,
+    `${g} right ${c}px top 0/${L}px ${t}px no-repeat`, `${g} right 0 top ${c}px/${t}px ${L}px no-repeat`,
+    `${g} left ${c}px bottom 0/${L}px ${t}px no-repeat`, `${g} left 0 bottom ${c}px/${t}px ${L}px no-repeat`,
+    `${g} right ${c}px bottom 0/${L}px ${t}px no-repeat`, `${g} right 0 bottom ${c}px/${t}px ${L}px no-repeat`,
+  ];
+};
+// L-brackets sitting in each corner, inset by `o`.
+const cornerBrackets = (o, L, t, col) => {
+  const g = `linear-gradient(${col},${col})`;
+  return [
+    `${g} left ${o}px top ${o}px/${L}px ${t}px no-repeat`, `${g} left ${o}px top ${o}px/${t}px ${L}px no-repeat`,
+    `${g} right ${o}px top ${o}px/${L}px ${t}px no-repeat`, `${g} right ${o}px top ${o}px/${t}px ${L}px no-repeat`,
+    `${g} left ${o}px bottom ${o}px/${L}px ${t}px no-repeat`, `${g} left ${o}px bottom ${o}px/${t}px ${L}px no-repeat`,
+    `${g} right ${o}px bottom ${o}px/${L}px ${t}px no-repeat`, `${g} right ${o}px bottom ${o}px/${t}px ${L}px no-repeat`,
+  ];
+};
+
+// ===========================================================================
+// Skin Kits
+// ===========================================================================
+function kit(themeId) {
+  switch (themeId) {
+    // -----------------------------------------------------------------------
+    // 黑金奢华 — chamfered 24K armor, double frames, gold-ingot buttons
+    // -----------------------------------------------------------------------
+    case 'obsidian-gold': {
+      const BOX = [RAIL, SIDE, SETS, COMP];
+      const SMALL = [CARD, USER];
+      return {
+        vars: {
+          '--agy-radius': '0px',
+          '--agy-bubble-radius': '0px',
+          '--agy-btn-radius': '0px',
+          '--agy-pill-radius': '0px',
+          '--agy-btn-clip': chamfer(7),
+          '--agy-glass-bg': 'rgba(16, 12, 8, 0.60)',
+          '--agy-glass-sheen': 'linear-gradient(160deg, rgba(253,224,141,0.10), transparent 40%, rgba(253,224,141,0.05))',
+          '--agy-glass-border': 'rgba(229, 184, 75, 0.62)',
+          '--agy-glass-shadow': 'inset 0 1px 0 rgba(253,230,138,0.22), 0 20px 50px -14px rgba(0,0,0,0.9)',
+          '--agy-blur': '18px',
+          '--agy-btn-hover-bg': 'rgba(229, 184, 75, 0.16)',
+          '--agy-btn-hover-border': 'rgba(245, 208, 97, 0.75)',
+          '--agy-btn-hover-shadow': '0 0 14px -2px rgba(229,184,75,0.55)',
+          '--agy-primary-bg': 'linear-gradient(135deg, #FFF3C4 0%, #F5D061 28%, #C9962E 62%, #8A6417 100%)',
+          '--agy-primary-color': '#1A1206',
+          '--agy-primary-border': 'rgba(255, 240, 190, 0.75)',
+          '--agy-primary-shadow': 'inset 0 1px 0 rgba(255,255,255,0.6), 0 6px 18px -4px rgba(229,184,75,0.6)',
+          '--agy-display-font': "'Charter', 'Iowan Old Style', 'Songti SC', Georgia, serif",
+        },
+        css: `
+@keyframes agy-gold-shimmer { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+${sel(BOX)} { clip-path: ${chamfer(14)} !important; border-radius: 0 !important; }
+${sel(SMALL)} { clip-path: ${chamfer(10)} !important; border-radius: 0 !important; }
+${ps(BOX, '::before')} { ${PSEUDO} inset: -1px; background: ${[...diagonals(14, 'rgba(245,208,97,0.9)', 1.3), ...edgeBrackets(14, 24, 2.5, '#FDE68A')].join(',')}; }
+${ps(SMALL, '::before')} { ${PSEUDO} inset: -1px; background: ${[...diagonals(10, 'rgba(245,208,97,0.85)', 1.2), ...edgeBrackets(10, 14, 2, '#FDE68A')].join(',')}; }
+${ps([RAIL, SIDE, SETS], '::after')} { ${PSEUDO} inset: 5px; border: 1px solid rgba(229,184,75,0.22); clip-path: ${chamfer(10)}; }
+${AGENT} { border-radius: 2px !important; border-top: 2px solid #E5B84B !important; }
+${AGENT}::before { ${PSEUDO} inset: -1px; background: ${cornerBrackets(0, 18, 2, '#F5D061').join(',')}; }
+[data-testid="home-greeting"] h1, [data-testid="home-greeting"] h2, .max-w-2xl h2 {
+  font-family: var(--agy-display-font) !important;
+  background: linear-gradient(120deg, #FFF7DB 15%, #F5D061 50%, #C7922B 85%); background-size: 200% auto;
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: agy-gold-shimmer 7s ease infinite;
+}
+`,
+      };
+    }
+
+    // -----------------------------------------------------------------------
+    // 冰雪水晶 — frosted crystal islands with snow drifts & snowflakes
+    // -----------------------------------------------------------------------
+    case 'prism-crystal': {
+      const SNOW = [RAIL, SIDE, COMP, AGENT, CARD];
+      return {
+        vars: {
+          '--agy-radius': '22px',
+          '--agy-bubble-radius': '22px 22px 6px 22px',
+          '--agy-btn-radius': '14px',
+          '--agy-pill-radius': '999px',
+          '--agy-glass-bg': 'rgba(240, 248, 255, 0.50)',
+          '--agy-glass-sheen': 'linear-gradient(160deg, rgba(255,255,255,0.68), rgba(255,255,255,0.12) 45%, rgba(255,255,255,0.36))',
+          '--agy-glass-border': 'rgba(255, 255, 255, 0.90)',
+          '--agy-glass-shadow': 'inset 0 1.5px 1px rgba(255,255,255,0.95), inset 0 -1px 1px rgba(30,64,175,0.06), 0 16px 40px -12px rgba(30,64,175,0.22)',
+          '--agy-blur': '22px',
+          '--agy-btn-hover-bg': 'rgba(255, 255, 255, 0.72)',
+          '--agy-btn-hover-border': 'rgba(147, 197, 253, 0.9)',
+          '--agy-btn-hover-shadow': '0 6px 16px -4px rgba(59,130,246,0.35), inset 0 1px 0 #fff',
+          '--agy-primary-bg': 'linear-gradient(160deg, #E0F2FE 0%, #7DD3FC 35%, #3B82F6 100%)',
+          '--agy-primary-color': '#FFFFFF',
+          '--agy-primary-border': 'rgba(255, 255, 255, 0.95)',
+          '--agy-primary-shadow': 'inset 0 2px 4px rgba(255,255,255,0.7), 0 8px 20px -6px rgba(59,130,246,0.5)',
+        },
+        css: `
+${sel([...SNOW, NEWBTN])} { overflow: visible !important; }
+${ps(SNOW, '::before')} {
+  ${PSEUDO} z-index: 5; left: 10px; right: 10px; top: -8px; height: 15px; border-radius: 10px 10px 4px 4px;
+  background:
+    radial-gradient(circle at 50% 100%, #fff 62%, transparent 64%) 0 100%/26px 15px repeat-x,
+    radial-gradient(circle at 50% 100%, #fff 60%, transparent 62%) 13px 100%/40px 12px repeat-x,
+    linear-gradient(#fff, #fff) 0 100%/100% 5px no-repeat;
+  filter: drop-shadow(0 2px 2px rgba(59,130,246,0.45)) drop-shadow(0 0 1px rgba(147,197,253,0.9));
+}
+${RAIL}::before { left: 4px; right: 4px; }
+${NEWBTN}::before {
+  ${PSEUDO} z-index: 5; left: 6px; right: 6px; top: -6px; height: 11px;
+  background:
+    radial-gradient(circle at 50% 100%, #fff 62%, transparent 64%) 0 100%/20px 11px repeat-x,
+    linear-gradient(#fff, #fff) 0 100%/100% 4px no-repeat;
+  filter: drop-shadow(0 1px 2px rgba(59,130,246,0.3));
+}
+${ps([SIDE, COMP, AGENT], '::after')} { ${PSEUDO} content: '❄'; top: 10px; right: 14px; font-size: 13px; line-height: 1; color: #93C5FD; text-shadow: 0 0 6px rgba(255,255,255,0.9); }
+${USER} { background-image: linear-gradient(135deg, rgba(239,246,255,0.92), rgba(224,231,255,0.86)) !important; }
+`,
+      };
+    }
+
+    // -----------------------------------------------------------------------
+    // 大红大金 — lacquer panels, double gold frame, palace lattice corners
+    // -----------------------------------------------------------------------
+    case 'imperial-crimson': {
+      const BOX = [RAIL, SIDE, SETS, COMP, AGENT];
+      return {
+        vars: {
+          '--agy-radius': '6px',
+          '--agy-bubble-radius': '8px 8px 2px 8px',
+          '--agy-btn-radius': '4px',
+          '--agy-pill-radius': '4px',
+          '--agy-glass-bg': 'rgba(50, 7, 11, 0.64)',
+          '--agy-glass-sheen': 'linear-gradient(170deg, rgba(254,240,138,0.08), transparent 45%)',
+          '--agy-glass-border': 'rgba(245, 179, 36, 0.70)',
+          '--agy-glass-shadow': 'inset 0 1px 0 rgba(254,240,138,0.18), 0 18px 44px -12px rgba(0,0,0,0.75)',
+          '--agy-blur': '16px',
+          '--agy-btn-hover-bg': 'rgba(153, 27, 27, 0.65)',
+          '--agy-btn-hover-border': '#F5B324',
+          '--agy-btn-hover-shadow': '0 0 12px -2px rgba(245,179,36,0.6)',
+          '--agy-primary-bg': 'linear-gradient(180deg, #FDE68A 0%, #F59E0B 55%, #B45309 100%)',
+          '--agy-primary-color': '#3B0508',
+          '--agy-primary-border': '#FEF3C7',
+          '--agy-primary-shadow': 'inset 0 1px 0 rgba(255,255,255,0.6), 0 6px 16px -4px rgba(245,158,11,0.6)',
+          '--agy-display-font': "'Songti SC', 'Source Han Serif SC', Georgia, serif",
+        },
+        css: `
+${sel(BOX)} { border-width: 1.5px !important; }
+${ps(BOX, '::before')} { ${PSEUDO} inset: 0; background: ${[...cornerBrackets(2, 20, 3, '#F5B324'), ...cornerBrackets(9, 7, 2, 'rgba(253,224,71,0.85)')].join(',')}; }
+${ps(BOX, '::after')} { ${PSEUDO} inset: 4px; border: 1px solid rgba(245,179,36,0.32); border-radius: 3px; }
+${USER} { background-image: linear-gradient(135deg, #9F1239 0%, #7F1D1D 100%) !important; border: 1.5px solid #F5B324 !important; }
+[data-testid="home-greeting"] h1, [data-testid="home-greeting"] h2, .max-w-2xl h2 {
+  font-family: var(--agy-display-font) !important; letter-spacing: 0.06em !important;
+  background: linear-gradient(180deg, #FEF08A 0%, #F59E0B 65%, #D97706 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+`,
+      };
+    }
+
+    // -----------------------------------------------------------------------
+    // 矩阵黑客 — terminal boxes with ┤labels├, scanlines, bracket buttons
+    // -----------------------------------------------------------------------
+    case 'matrix-hacker':
+      return {
+        vars: {
+          '--agy-radius': '0px',
+          '--agy-bubble-radius': '0px',
+          '--agy-btn-radius': '0px',
+          '--agy-pill-radius': '0px',
+          '--agy-glass-bg': 'rgba(2, 10, 4, 0.74)',
+          '--agy-glass-sheen': 'repeating-linear-gradient(0deg, rgba(0,255,102,0.035) 0 1px, transparent 1px 3px)',
+          '--agy-glass-border': 'rgba(0, 255, 102, 0.55)',
+          '--agy-glass-shadow': '0 0 24px -8px rgba(0,255,102,0.35)',
+          '--agy-blur': '8px',
+          '--agy-btn-hover-bg': '#00FF66',
+          '--agy-btn-hover-border': '#00FF66',
+          '--agy-btn-hover-color': '#021207',
+          '--agy-btn-hover-shadow': '0 0 14px rgba(0,255,102,0.6)',
+          '--agy-primary-bg': '#00FF66',
+          '--agy-primary-color': '#021207',
+          '--agy-primary-border': '#00FF66',
+          '--agy-primary-shadow': '0 0 16px -2px rgba(0,255,102,0.7)',
+        },
+        css: `
+@keyframes agy-blink { 50% { opacity: 0; } }
+:root { --default-font-family: 'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, Monaco, 'PingFang SC', monospace !important; }
+${sel([SIDE, COMP, AGENT, USER])} { overflow: visible !important; }
+${ps([SIDE, COMP, AGENT, USER], '::before')} {
+  ${PSEUDO} z-index: 5; top: -8px; left: 14px; padding: 0 6px; font: 600 10px/16px var(--default-mono-font-family);
+  letter-spacing: 0.06em; color: #00FF66; background: #020A04; text-shadow: 0 0 6px rgba(0,255,102,0.6);
+}
+${SIDE}::before { content: '┤ ~/projects ├'; }
+${COMP}::before { content: '┤ stdin ├'; }
+${AGENT}::before { content: '┤ agent.stdout ├'; }
+${USER}::before { content: '┤ $ user ├'; }
+${AGENT}::after { ${PSEUDO} content: '▋'; right: 12px; bottom: 8px; color: #00FF66; font-size: 12px; animation: agy-blink 1s steps(1) infinite; }
+${USER} { border-left: 4px solid #00FF66 !important; }
+.agy-home-mode-pill::before { content: '[ '; }
+.agy-home-mode-pill::after { content: ' ]'; }
+[data-testid="home-greeting"] h1, [data-testid="home-greeting"] h2, .max-w-2xl h2 { color: #00FF66 !important; text-shadow: 0 0 14px rgba(0,255,102,0.5) !important; }
+`,
+      };
+
+    // -----------------------------------------------------------------------
+    // 赛博霓虹 — asymmetric chamfers, hazard stripes, scanning neon, glitch
+    // -----------------------------------------------------------------------
+    case 'cyberpunk-neon': {
+      const BOX = [RAIL, SIDE, SETS, COMP, AGENT, CARD];
+      return {
+        vars: {
+          '--agy-radius': '0px',
+          '--agy-bubble-radius': '0px',
+          '--agy-btn-radius': '0px',
+          '--agy-pill-radius': '0px',
+          '--agy-btn-clip': asym(8),
+          '--agy-glass-bg': 'rgba(14, 6, 30, 0.64)',
+          '--agy-glass-sheen': 'linear-gradient(rgba(0,240,255,0.04) 1px, transparent 1px) 0 0/100% 4px',
+          '--agy-glass-border': 'rgba(0, 240, 255, 0.60)',
+          '--agy-glass-shadow': '0 0 22px -8px rgba(0,240,255,0.45)',
+          '--agy-blur': '14px',
+          '--agy-btn-hover-bg': 'rgba(255, 0, 127, 0.22)',
+          '--agy-btn-hover-border': '#FF007F',
+          '--agy-btn-hover-shadow': '0 0 16px -2px rgba(255,0,127,0.7)',
+          '--agy-primary-bg': 'linear-gradient(90deg, #FF007F, #7928CA, #00F0FF)',
+          '--agy-primary-color': '#FFFFFF',
+          '--agy-primary-border': 'rgba(255, 255, 255, 0.55)',
+          '--agy-primary-shadow': '0 0 18px -4px rgba(255,0,127,0.8)',
+        },
+        css: `
+@keyframes agy-cyber-flow { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@keyframes agy-cyber-scan { from { transform: translateX(-10%); } to { transform: translateX(240%); } }
+@keyframes agy-glitch { 0%,100% { transform: translate(0); } 25% { transform: translate(-1px, 1px); } 50% { transform: translate(1px, -1px); } 75% { transform: translate(-1px, 0); } }
+${sel(BOX)} { clip-path: ${asym(16)} !important; border-radius: 0 !important; }
+${USER} { clip-path: ${asym(12)} !important; border-color: #FF007F !important; background-image: linear-gradient(135deg, rgba(255,0,127,0.32), rgba(121,40,202,0.24)) !important; }
+${ps(BOX, '::before')} {
+  ${PSEUDO} inset: -1px;
+  background:
+    ${diag(135, 'left top', 16, '#00F0FF', 1.5)},
+    ${diag(315, 'right bottom', 16, '#FF007F', 1.5)},
+    repeating-linear-gradient(-45deg, #FFE600 0 6px, transparent 6px 12px) right 20px top 0/66px 4px no-repeat,
+    linear-gradient(#FF007F, #FF007F) left 20px bottom 0/44px 3px no-repeat;
+}
+${ps([COMP, RAIL], '::after')} {
+  ${PSEUDO} left: 0; bottom: -1px; height: 2px; width: 30%;
+  background: linear-gradient(90deg, transparent, #00F0FF, #FF007F, transparent); animation: agy-cyber-scan 3.2s linear infinite;
+}
+${RAIL}::after { width: 100%; height: 30%; bottom: auto; top: 0; background: linear-gradient(180deg, transparent, rgba(0,240,255,0.35), transparent); animation: none; }
+.agy-rail-btn:hover, .agy-home-mode-pill:hover { animation: agy-glitch 260ms steps(2) 1; text-shadow: 1px 0 #FF007F, -1px 0 #00F0FF; }
+.agy-home-mode-pill { text-transform: uppercase; letter-spacing: 0.06em; }
+[data-testid="home-greeting"] h1, [data-testid="home-greeting"] h2, .max-w-2xl h2 {
+  background: linear-gradient(90deg, #00F0FF 0%, #FF007F 50%, #FFE600 100%); background-size: 200% auto;
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: agy-cyber-flow 4s linear infinite;
+}
+`,
+      };
+    }
+
+    // -----------------------------------------------------------------------
+    // 深空星海 — orbiting conic rings, nebula glow, planet buttons
+    // -----------------------------------------------------------------------
+    case 'velvet-nebula': {
+      const RING = [RAIL, SIDE, COMP];
+      return {
+        vars: {
+          '--agy-radius': '26px',
+          '--agy-bubble-radius': '26px 26px 8px 26px',
+          '--agy-btn-radius': '999px',
+          '--agy-pill-radius': '999px',
+          '--agy-glass-bg': 'rgba(12, 15, 38, 0.55)',
+          '--agy-glass-sheen': 'radial-gradient(ellipse at 20% 0%, rgba(167,139,250,0.18), transparent 60%)',
+          '--agy-glass-border': 'transparent',
+          '--agy-glass-shadow': '0 0 40px -12px rgba(139,92,246,0.55), 0 24px 50px -16px rgba(0,0,0,0.8)',
+          '--agy-blur': '22px',
+          '--agy-btn-hover-bg': 'rgba(139, 92, 246, 0.25)',
+          '--agy-btn-hover-border': 'rgba(196, 181, 253, 0.7)',
+          '--agy-btn-hover-shadow': '0 0 0 3px rgba(139,92,246,0.18), 0 0 18px rgba(139,92,246,0.6)',
+          '--agy-primary-bg': 'radial-gradient(circle at 30% 28%, #E9D5FF 0%, #8B5CF6 45%, #1E1B4B 100%)',
+          '--agy-primary-color': '#FFFFFF',
+          '--agy-primary-border': 'rgba(196, 181, 253, 0.65)',
+          '--agy-primary-shadow': '0 0 20px -2px rgba(139,92,246,0.75)',
+        },
+        css: `
+@property --agy-ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes agy-orbit { to { --agy-ang: 360deg; } }
+${ps(RING, '::before')} {
+  ${PSEUDO} inset: 0; border-radius: inherit; padding: 1.5px;
+  background: conic-gradient(from var(--agy-ang), #8B5CF6, #38BDF8, #F472B6, #8B5CF6); ${MASK_RING}
+  animation: agy-orbit 9s linear infinite;
+}
+${ps([AGENT, CARD], '::before')} {
+  ${PSEUDO} inset: 0; border-radius: inherit; padding: 1px;
+  background: linear-gradient(135deg, rgba(167,139,250,0.8), rgba(56,189,248,0.25) 50%, rgba(244,114,182,0.6)); ${MASK_RING}
+}
+${AGENT} { border-color: transparent !important; }
+${USER} { background-image: linear-gradient(135deg, rgba(139,92,246,0.42), rgba(56,189,248,0.22)) !important; }
+[data-testid="home-greeting"] h1, [data-testid="home-greeting"] h2 {
+  background: linear-gradient(135deg, #EEF2FF 20%, #A78BFA 55%, #38BDF8 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+`,
+      };
+    }
+
+    // -----------------------------------------------------------------------
+    // 樱落浮世 — pink-gold gradient rims, blossom crests, petal bubbles
+    // -----------------------------------------------------------------------
+    case 'sakura-glass': {
+      const RIM = [RAIL, SIDE, COMP, AGENT, CARD];
+      return {
+        vars: {
+          '--agy-radius': '20px',
+          '--agy-bubble-radius': '22px 6px 22px 22px',
+          '--agy-btn-radius': '999px',
+          '--agy-pill-radius': '999px',
+          '--agy-glass-bg': 'rgba(32, 12, 23, 0.55)',
+          '--agy-glass-sheen': 'linear-gradient(160deg, rgba(255,228,230,0.12), transparent 45%, rgba(253,186,116,0.05))',
+          '--agy-glass-border': 'transparent',
+          '--agy-glass-shadow': '0 18px 44px -14px rgba(0,0,0,0.7)',
+          '--agy-blur': '20px',
+          '--agy-btn-hover-bg': 'rgba(251, 113, 133, 0.22)',
+          '--agy-btn-hover-border': 'rgba(253, 164, 175, 0.8)',
+          '--agy-btn-hover-shadow': '0 0 16px -2px rgba(251,113,133,0.6)',
+          '--agy-primary-bg': 'linear-gradient(135deg, #FECDD3 0%, #FB7185 50%, #F59E0B 100%)',
+          '--agy-primary-color': '#FFFFFF',
+          '--agy-primary-border': 'rgba(255, 228, 230, 0.75)',
+          '--agy-primary-shadow': '0 6px 18px -4px rgba(251,113,133,0.65)',
+          '--agy-display-font': "'Charter', 'Songti SC', 'Source Han Serif SC', Georgia, serif",
+        },
+        css: `
+@keyframes agy-blossom { 0%,100% { transform: rotate(-8deg) scale(1); } 50% { transform: rotate(10deg) scale(1.08); } }
+${ps(RIM, '::before')} {
+  ${PSEUDO} inset: 0; border-radius: inherit; padding: 1.2px;
+  background: linear-gradient(135deg, rgba(253,164,175,0.95), rgba(253,164,175,0.15) 45%, rgba(253,230,138,0.75)); ${MASK_RING}
+}
+${ps([SIDE, COMP, AGENT], '::after')} {
+  ${PSEUDO} content: '✿'; top: 8px; right: 14px; font-size: 15px; line-height: 1; color: #FDA4AF;
+  text-shadow: 0 0 8px rgba(251,113,133,0.8); animation: agy-blossom 6s ease-in-out infinite;
+}
+${AGENT} { border-color: transparent !important; }
+${USER} { background-image: linear-gradient(135deg, rgba(251,113,133,0.34), rgba(253,186,116,0.16)) !important; border-color: rgba(253,164,175,0.55) !important; }
+[data-testid="home-greeting"] h1, [data-testid="home-greeting"] h2, .max-w-2xl h2 {
+  font-family: var(--agy-display-font) !important;
+  background: linear-gradient(120deg, #FFF1F2 25%, #FDA4AF 65%, #FDE68A 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+`,
+      };
+    }
+
+    // -----------------------------------------------------------------------
+    // 翠影竹林 — bamboo-stalk spines, leaf crests, leaf-shaped buttons
+    // -----------------------------------------------------------------------
+    case 'bamboo-grove': {
+      const STALK = 'repeating-linear-gradient(180deg, #34D399 0 52px, #064E3B 52px 55px, #6EE7B7 55px 57px)';
+      return {
+        vars: {
+          '--agy-radius': '16px',
+          '--agy-bubble-radius': '22px 4px 22px 22px',
+          '--agy-btn-radius': '12px 3px 12px 3px',
+          '--agy-pill-radius': '14px 3px 14px 3px',
+          '--agy-glass-bg': 'rgba(6, 24, 15, 0.56)',
+          '--agy-glass-sheen': 'linear-gradient(165deg, rgba(167,243,208,0.10), transparent 45%)',
+          '--agy-glass-border': 'rgba(110, 231, 183, 0.42)',
+          '--agy-glass-shadow': 'inset 0 1px 0 rgba(236,253,245,0.14), 0 18px 40px -12px rgba(0,0,0,0.7)',
+          '--agy-blur': '20px',
+          '--agy-btn-hover-bg': 'rgba(16, 185, 129, 0.24)',
+          '--agy-btn-hover-border': 'rgba(110, 231, 183, 0.8)',
+          '--agy-btn-hover-shadow': '0 0 14px -2px rgba(16,185,129,0.6)',
+          '--agy-primary-bg': 'linear-gradient(160deg, #A7F3D0 0%, #10B981 50%, #065F46 100%)',
+          '--agy-primary-color': '#022C22',
+          '--agy-primary-border': 'rgba(209, 250, 229, 0.7)',
+          '--agy-primary-shadow': 'inset 0 1px 0 rgba(255,255,255,0.5), 0 6px 16px -4px rgba(16,185,129,0.6)',
+          '--agy-display-font': "'Charter', 'Songti SC', 'Source Han Serif SC', Georgia, serif",
+        },
+        css: `
+@keyframes agy-leaf-sway { 0%,100% { transform: rotate(-18deg); } 50% { transform: rotate(-6deg); } }
+${sel([SIDE, COMP, AGENT])} { overflow: visible !important; }
+${ps([RAIL, SIDE, AGENT], '::before')} {
+  ${PSEUDO} top: 10px; bottom: 10px; left: -3px; width: 6px; border-radius: 3px;
+  background: ${STALK}; box-shadow: 0 0 8px rgba(16,185,129,0.5);
+}
+${COMP}::before {
+  ${PSEUDO} left: 16px; right: 16px; top: -3px; height: 6px; border-radius: 3px;
+  background: repeating-linear-gradient(90deg, #34D399 0 84px, #064E3B 84px 87px, #6EE7B7 87px 89px); box-shadow: 0 0 8px rgba(16,185,129,0.5);
+}
+${ps([SIDE, COMP, AGENT], '::after')} {
+  ${PSEUDO} top: -6px; right: 18px; width: 30px; height: 11px; border-radius: 0 100% 0 100%;
+  background: linear-gradient(90deg, #065F46, #34D399 60%, #A7F3D0); transform-origin: left center;
+  animation: agy-leaf-sway 5s ease-in-out infinite;
+}
+${USER} { background-image: linear-gradient(135deg, rgba(16,185,129,0.32), rgba(163,230,53,0.14)) !important; }
+[data-testid="home-greeting"] h1, [data-testid="home-greeting"] h2, .max-w-2xl h2 {
+  font-family: var(--agy-display-font) !important;
+  background: linear-gradient(120deg, #ECFDF5 20%, #6EE7B7 60%, #A3E635 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+`,
+      };
+    }
+
+    // -----------------------------------------------------------------------
+    // 丹青水墨 — hand-drawn ink rims, brush strokes, vermilion seals
+    // -----------------------------------------------------------------------
+    case 'ink-wash':
+      return {
+        vars: {
+          '--agy-radius': '18px 6px 16px 8px / 8px 16px 6px 18px',
+          '--agy-bubble-radius': '14px 4px 12px 6px / 6px 12px 4px 14px',
+          '--agy-btn-radius': '3px',
+          '--agy-pill-radius': '3px',
+          '--agy-glass-bg': 'rgba(250, 246, 238, 0.66)',
+          '--agy-glass-sheen': 'linear-gradient(170deg, rgba(255,255,255,0.4), transparent 50%)',
+          '--agy-glass-border': 'rgba(28, 25, 23, 0.55)',
+          '--agy-glass-shadow': '0 10px 30px -14px rgba(28,25,23,0.35)',
+          '--agy-blur': '10px',
+          '--agy-btn-hover-bg': '#1C1917',
+          '--agy-btn-hover-border': '#1C1917',
+          '--agy-btn-hover-color': '#FAF6EE',
+          '--agy-btn-hover-shadow': 'none',
+          '--agy-primary-bg': '#B91C1C',
+          '--agy-primary-color': '#FFFBEB',
+          '--agy-primary-border': '#7F1D1D',
+          '--agy-primary-shadow': '0 0 0 2px rgba(185,28,28,0.18)',
+          '--agy-display-font': "'Songti SC', 'Source Han Serif SC', 'STKaiti', Georgia, serif",
+        },
+        css: `
+${sel([RAIL, SIDE, SETS, COMP, AGENT])} { border-width: 1.5px !important; overflow: visible !important; }
+${ps([RAIL, SIDE, COMP, AGENT], '::before')} {
+  ${PSEUDO} left: 10%; right: 6%; top: -2px; height: 4px; border-radius: 2px 8px 3px 10px;
+  background: linear-gradient(90deg, transparent, rgba(28,25,23,0.85) 12%, rgba(28,25,23,0.95) 58%, rgba(28,25,23,0.25) 92%, transparent);
+}
+${ps([SIDE, COMP], '::after')} {
+  ${PSEUDO} width: 20px; height: 20px; line-height: 20px; text-align: center; border-radius: 3px;
+  font: 700 12px var(--agy-display-font); color: #FFFBEB; background: #B91C1C; transform: rotate(-6deg);
+  box-shadow: 0 0 0 1.5px rgba(185,28,28,0.3);
+}
+${SIDE}::after { content: '墨'; right: 12px; bottom: 12px; }
+${COMP}::after { content: '印'; right: 22px; top: -10px; }
+${USER} { background-image: none !important; background-color: rgba(185,28,28,0.08) !important; border-color: rgba(185,28,28,0.45) !important; }
+[data-testid="home-greeting"] h1, [data-testid="home-greeting"] h2, .max-w-2xl h2 {
+  font-family: var(--agy-display-font) !important; color: #1C1917 !important; letter-spacing: 0.08em !important;
+}
+`,
+      };
+
+    // -----------------------------------------------------------------------
+    // 喜庆新春 — swinging lantern, 福 diamond, gold-coin buttons
+    // -----------------------------------------------------------------------
+    case 'spring-festival': {
+      const BOX = [SIDE, SETS, COMP, AGENT, CARD];
+      return {
+        vars: {
+          '--agy-radius': '16px',
+          '--agy-bubble-radius': '16px 16px 4px 16px',
+          '--agy-btn-radius': '10px',
+          '--agy-pill-radius': '999px',
+          '--agy-glass-bg': 'rgba(64, 8, 12, 0.62)',
+          '--agy-glass-sheen': 'radial-gradient(ellipse at 50% 0%, rgba(253,224,71,0.12), transparent 60%)',
+          '--agy-glass-border': 'rgba(251, 191, 36, 0.72)',
+          '--agy-glass-shadow': 'inset 0 1px 0 rgba(254,240,138,0.2), 0 18px 44px -12px rgba(127,29,29,0.6)',
+          '--agy-blur': '16px',
+          '--agy-btn-hover-bg': 'rgba(220, 38, 38, 0.55)',
+          '--agy-btn-hover-border': '#FBBF24',
+          '--agy-btn-hover-shadow': '0 0 14px -2px rgba(251,191,36,0.7)',
+          '--agy-primary-bg': 'radial-gradient(circle at 35% 30%, #FEF3C7 0%, #FBBF24 45%, #B45309 100%)',
+          '--agy-primary-color': '#7F1D1D',
+          '--agy-primary-border': '#FEF3C7',
+          '--agy-primary-shadow': 'inset 0 1px 0 rgba(255,255,255,0.6), 0 6px 18px -4px rgba(251,191,36,0.7)',
+          '--agy-display-font': "'Songti SC', 'Source Han Serif SC', Georgia, serif",
+        },
+        css: `
+@keyframes agy-lantern { 0%,100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+${COMP} { overflow: visible !important; }
+${ps(BOX, '::before')} {
+  ${PSEUDO} inset: 0; border-radius: inherit;
+  background: ${[...cornerBrackets(5, 14, 2, '#FDE047')].join(',')},
+    radial-gradient(circle, #FDE047 0 2.5px, transparent 3px) left 3px top 3px/8px 8px no-repeat,
+    radial-gradient(circle, #FDE047 0 2.5px, transparent 3px) right 3px bottom 3px/8px 8px no-repeat;
+}
+${ps([SIDE, AGENT, CARD], '::after')} { ${PSEUDO} inset: 4px; border: 1px dashed rgba(251,191,36,0.35); border-radius: 12px; }
+${RAIL} { padding-top: 54px !important; }
+${RAIL}::before {
+  ${PSEUDO} top: 8px; left: calc(50% - 11px); width: 22px; height: 28px; border-radius: 45%;
+  background: radial-gradient(ellipse at 50% 42%, #FF8A7A 0%, #DC2626 55%, #7F1D1D 100%);
+  box-shadow: 0 0 16px rgba(239,68,68,0.8), inset 0 0 0 1px rgba(253,224,71,0.6);
+  transform-origin: 50% -4px; animation: agy-lantern 3.2s ease-in-out infinite;
+}
+${RAIL}::after {
+  ${PSEUDO} top: 4px; left: calc(50% - 7px); width: 14px; height: 46px; transform-origin: 50% 0; animation: agy-lantern 3.2s ease-in-out infinite;
+  background:
+    linear-gradient(#FBBF24, #FBBF24) center 2px/12px 3px no-repeat,
+    linear-gradient(#FBBF24, #FBBF24) center 33px/10px 3px no-repeat,
+    linear-gradient(#FDE047, #FDE047) center 36px/2px 9px no-repeat;
+}
+${COMP}::after {
+  ${PSEUDO} content: '福'; z-index: 5; top: -12px; right: 22px; width: 22px; height: 22px; line-height: 20px; text-align: center;
+  font: 700 12px var(--agy-display-font); color: #FDE047; background: #DC2626; border: 1.5px solid #FBBF24;
+  transform: rotate(45deg); box-shadow: 0 0 12px rgba(220,38,38,0.7);
+}
+.agy-rail-btn[data-primary="true"] { border-radius: 50% !important; }
+${USER} { background-image: linear-gradient(135deg, rgba(220,38,38,0.78), rgba(153,27,27,0.78)) !important; border: 1.5px solid #FBBF24 !important; }
+[data-testid="home-greeting"] h1, [data-testid="home-greeting"] h2, .max-w-2xl h2 {
+  font-family: var(--agy-display-font) !important;
+  background: linear-gradient(180deg, #FEF08A 0%, #FBBF24 55%, #F97316 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+`,
+      };
+    }
+
+    // -----------------------------------------------------------------------
+    // 红色党政 — red-header rules, gold star crest, formal square buttons
+    // -----------------------------------------------------------------------
+    case 'red-heritage': {
+      const DOC = [SIDE, SETS, COMP, AGENT, CARD];
+      return {
+        vars: {
+          '--agy-radius': '4px',
+          '--agy-bubble-radius': '4px',
+          '--agy-btn-radius': '3px',
+          '--agy-pill-radius': '3px',
+          '--agy-glass-bg': 'rgba(52, 8, 11, 0.68)',
+          '--agy-glass-sheen': 'linear-gradient(180deg, rgba(254,249,195,0.06), transparent 30%)',
+          '--agy-glass-border': 'rgba(234, 179, 8, 0.58)',
+          '--agy-glass-shadow': '0 16px 40px -12px rgba(0,0,0,0.75)',
+          '--agy-blur': '14px',
+          '--agy-btn-hover-bg': 'rgba(220, 38, 38, 0.45)',
+          '--agy-btn-hover-border': '#EAB308',
+          '--agy-btn-hover-shadow': 'none',
+          '--agy-primary-bg': 'linear-gradient(180deg, #DC2626, #991B1B)',
+          '--agy-primary-color': '#FEF08A',
+          '--agy-primary-border': '#EAB308',
+          '--agy-primary-shadow': '0 4px 12px -4px rgba(220,38,38,0.7)',
+          '--agy-display-font': "'Songti SC', 'Source Han Serif SC', Georgia, serif",
+        },
+        css: `
+${ps(DOC, '::before')} {
+  ${PSEUDO} left: 0; right: 0; top: 0; height: 7px; border-radius: 4px 4px 0 0;
+  background: linear-gradient(#DC2626, #DC2626) 0 0/100% 3px no-repeat, linear-gradient(#EAB308, #EAB308) 0 5px/100% 1px no-repeat;
+}
+${ps(DOC, '::after')} { ${PSEUDO} left: 14px; right: 14px; bottom: 5px; height: 1px; background: linear-gradient(90deg, transparent, rgba(234,179,8,0.6), transparent); }
+${RAIL} { padding-top: 42px !important; }
+${RAIL}::before { ${PSEUDO} content: '★'; top: 10px; left: 0; right: 0; text-align: center; font-size: 18px; line-height: 1; color: #FACC15; text-shadow: 0 0 12px rgba(250,204,21,0.8); }
+${RAIL}::after { ${PSEUDO} top: 34px; left: 10px; right: 10px; height: 1px; background: rgba(234,179,8,0.6); }
+${USER} { background-image: linear-gradient(135deg, #B91C1C, #7F1D1D) !important; border: 1px solid #EAB308 !important; }
+[data-testid="home-greeting"] h1, [data-testid="home-greeting"] h2, .max-w-2xl h2 {
+  font-family: var(--agy-display-font) !important; color: #FEF08A !important; -webkit-text-fill-color: #FEF08A !important; letter-spacing: 0.06em !important;
+}
+`,
+      };
+    }
+
+    // -----------------------------------------------------------------------
+    // 雨夜窗棂 — wet glass with beads & condensation, droplet buttons
+    // -----------------------------------------------------------------------
+    case 'rainy-glass': {
+      const WET = [RAIL, SIDE, COMP, AGENT];
+      const bead = (x, y, r) => `radial-gradient(circle at ${x}% ${y}%, rgba(255,255,255,0.7) 0 ${r * 0.35}px, rgba(186,230,253,0.22) ${r * 0.5}px ${r}px, transparent ${r + 0.6}px)`;
+      return {
+        vars: {
+          '--agy-radius': '24px',
+          '--agy-bubble-radius': '24px 24px 8px 24px',
+          '--agy-btn-radius': '999px',
+          '--agy-pill-radius': '999px',
+          '--agy-glass-bg': 'rgba(14, 26, 44, 0.40)',
+          '--agy-glass-sheen': 'linear-gradient(170deg, rgba(255,255,255,0.16), rgba(255,255,255,0.02) 40%, rgba(255,255,255,0.06))',
+          '--agy-glass-border': 'rgba(186, 230, 253, 0.40)',
+          '--agy-glass-shadow': 'inset 0 1.5px 1px rgba(224,242,254,0.25), 0 18px 44px -12px rgba(0,0,0,0.6)',
+          '--agy-blur': '26px',
+          '--agy-btn-hover-bg': 'radial-gradient(circle at 32% 28%, rgba(255,255,255,0.35), rgba(56,189,248,0.18) 60%)',
+          '--agy-btn-hover-border': 'rgba(186, 230, 253, 0.7)',
+          '--agy-btn-hover-shadow': '0 6px 14px -4px rgba(56,189,248,0.5)',
+          '--agy-primary-bg': 'radial-gradient(circle at 32% 28%, #E0F2FE 0%, #38BDF8 40%, #0369A1 100%)',
+          '--agy-primary-color': '#FFFFFF',
+          '--agy-primary-border': 'rgba(224, 242, 254, 0.75)',
+          '--agy-primary-shadow': 'inset 0 -2px 4px rgba(3,105,161,0.5), 0 6px 16px -4px rgba(56,189,248,0.6)',
+        },
+        css: `
+${ps(WET, '::before')} {
+  ${PSEUDO} inset: 0; border-radius: inherit;
+  background: ${[bead(12, 18, 4), bead(78, 9, 3), bead(91, 42, 5), bead(34, 64, 3), bead(66, 82, 4), bead(8, 88, 3), bead(52, 30, 2.5), bead(85, 70, 3)].join(',')};
+}
+${ps(WET, '::after')} { ${PSEUDO} left: 0; right: 0; bottom: 0; height: 38%; border-radius: 0 0 24px 24px; background: linear-gradient(to top, rgba(186,230,253,0.10), transparent); }
+${RAIL}::after { border-radius: 0 0 24px 24px; }
+${USER} { background-image: linear-gradient(135deg, rgba(56,189,248,0.30), rgba(14,165,233,0.14)) !important; }
+[data-testid="home-greeting"] h1, [data-testid="home-greeting"] h2 {
+  background: linear-gradient(120deg, #EBF5FF 20%, #7DD3FC 65%, #FBBF24 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+`,
+      };
+    }
+
+    default:
+      return { vars: {}, css: '' };
+  }
+}
+
+function defaultVars(isLight) {
+  return {
+    '--agy-radius': '18px',
+    '--agy-bubble-radius': '18px 18px 6px 18px',
+    '--agy-btn-radius': '12px',
+    '--agy-pill-radius': '999px',
+    '--agy-btn-clip': 'none',
+    '--agy-glass-bg': isLight ? 'rgba(255,255,255,0.5)' : 'rgba(12,14,22,0.55)',
+    '--agy-glass-sheen': 'linear-gradient(160deg, rgba(255,255,255,0.12), transparent 45%)',
+    '--agy-glass-border': isLight ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.18)',
+    '--agy-glass-shadow': '0 18px 44px -12px rgba(0,0,0,0.5)',
+    '--agy-blur': '20px',
+    '--agy-btn-bg': 'transparent',
+    '--agy-btn-border': 'transparent',
+    '--agy-btn-color': 'var(--secondary-foreground)',
+    '--agy-btn-hover-bg': 'var(--sidebar-secondary)',
+    '--agy-btn-hover-border': 'var(--card-border)',
+    '--agy-btn-hover-color': 'var(--foreground)',
+    '--agy-btn-hover-shadow': 'none',
+    '--agy-primary-bg': 'var(--primary)',
+    '--agy-primary-color': 'var(--primary-foreground)',
+    '--agy-primary-border': 'transparent',
+    '--agy-primary-shadow': 'none',
+    '--agy-display-font': 'var(--default-font-family)',
+  };
+}
+
+function buildStudioCss(rawUiConfig) {
+  const ui = normalizeUiConfig(rawUiConfig);
+  const theme = getThemeById(ui.theme);
+
+  if (!ui.enabled || !theme || !theme.tokens) {
+    return '/* Antigravity Native Original Mode */\n#agy-bg-canvas, #agy-fx-canvas, #agy-frames-overlay, #agy-bg-image { display: none !important; }\n';
+  }
+
+  const isLight = theme.baseMode === 'light';
+  const k = kit(theme.id);
+  const vars = { ...defaultVars(isLight), ...k.vars };
+  const isBottomDock = theme.dockStyle === 'bottom-tmux' || theme.dockStyle === 'bottom-orbital';
+  const keepNewBtn = theme.id === 'prism-crystal';
+
+  const varsCss = [
+    ...Object.entries(theme.tokens).map(([key, v]) => `  ${key}: ${v} !important;`),
+    ...Object.entries(vars).map(([key, v]) => `  ${key}: ${v};`),
+    '  --onyx-frame: transparent !important;',
+    '  --onyx-raised: var(--card) !important;',
+    '  --onyx-selected: var(--sidebar-secondary) !important;',
+  ].join('\n');
+
+  const GLASS = `
+  background-color: var(--agy-glass-bg) !important;
+  background-image: var(--agy-glass-sheen) !important;
+  -webkit-backdrop-filter: blur(var(--agy-blur)) saturate(180%) !important;
+  backdrop-filter: blur(var(--agy-blur)) saturate(180%) !important;
+  border: 1px solid var(--agy-glass-border) !important;
+  box-shadow: var(--agy-glass-shadow) !important;`;
+
+  const zenCss = ui.zenMode
+    ? `
+html[data-agy-zen="true"] [data-testid="sidebar-split"] > :first-child { display: none !important; }
+html[data-agy-zen="true"] [data-testid="autoscroll-viewport"] > .mx-auto.w-full,
+html[data-agy-zen="true"] [data-testid="agent-input-box"] .mx-auto { max-width: min(64rem, 92vw) !important; }
+`
+    : '';
+
+  return `/* === Antigravity v7.0 Bespoke Skin Kit — ${theme.name} (${theme.id}) === */
+:root {
+  --app-font-scale: ${ui.fontScale} !important;
+  --default-mono-font-family: 'JetBrains Mono', 'SF Mono', 'Fira Code', Menlo, Monaco, Consolas, monospace !important;
+${varsCss}
+}
+html, body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; background-color: var(--shell) !important; }
+#root, .agy-shell { position: relative; z-index: 1; }
+
+/* ---------- 1. Transparent canvas & borderless chat stage ---------- */
+body:not([data-has-browser-hole="true"]) .agy-shell,
+body:not([data-has-browser-hole="true"]) .agy-inset-shell,
+body:not([data-has-browser-hole="true"]) .agy-sheet,
+body:not([data-has-browser-hole="true"]) .agy-sheet[data-sheet-inset] [data-main-content-body]:not([data-has-browser-hole="true"]) {
+  background: transparent !important; border: none !important; box-shadow: none !important; clip-path: none !important;
+}
+body:not([data-has-browser-hole="true"]) .agy-sheet[data-sheet-inset] [data-main-content-body]:not([data-has-browser-hole="true"]) {
+  width: 100% !important; height: 100% !important; flex: 1 1 auto !important; min-width: 0 !important;
+}
+.agy-sheet[data-sheet-inset] [data-main-content-body]::after { box-shadow: none !important; border: none !important; opacity: 0 !important; }
+.agy-shell { padding: ${isBottomDock ? '0 16px 62px 16px' : '0 16px 16px 86px'} !important; }
+.agy-inset-shell { --card-gap: 14px !important; --sash-line: var(--primary) !important; }
+${keepNewBtn
+    ? '[data-testid="sidebar-navigation-items"] > :not([data-testid="new-conversation-button"]), [data-testid="sidebar-split"] > :first-child [data-testid="settings-button"] { display: none !important; }'
+    : '[data-testid="sidebar-navigation-items"], [data-testid="sidebar-split"] > :first-child [data-testid="settings-button"] { display: none !important; }'}
+
+/* ---------- 2. Project panel: pixel-exact 48px top / 16px bottom ---------- */
+[data-testid="sidebar-split"] > :first-child { padding: 0 14px 0 0 !important; background: transparent !important; }
+${SIDE}, ${SETS} {
+  position: relative !important; margin-top: 48px !important; height: calc(100% - 48px) !important;
+  border-radius: var(--agy-radius) !important; overflow: hidden; ${GLASS}
+}
+
+/* ---------- 3. Glass blocks: messages, composer, cards ---------- */
+[data-testid="autoscroll-viewport"] > .mx-auto.w-full,
+[data-testid="agent-input-box"] .mx-auto { max-width: 58rem !important; }
+${USER} {
+  position: relative !important; ${GLASS}
+  background-color: color-mix(in srgb, var(--primary) 18%, var(--agy-glass-bg)) !important;
+  border-radius: var(--agy-bubble-radius) !important; padding: 12px 18px !important;
+}
+${AGENT} {
+  position: relative !important; ${GLASS}
+  border-radius: var(--agy-radius) !important; padding: 20px 24px !important; margin: 12px 0 14px !important; line-height: 1.72;
+}
+${COMP} { position: relative !important; border-radius: var(--agy-radius) !important; ${GLASS} }
+${COMP} > .surface-composer-card,
+body[data-agy-theme] ${COMP} > .surface-composer-card {
+  background: transparent !important; border: none !important; box-shadow: none !important; outline: none !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+${COMP}:focus-within { border-color: var(--primary) !important; }
+.max-w-2xl { max-width: 56rem !important; }
+.max-w-2xl .agy-card, [data-testid="artifact-card"], [data-testid="changed-files-card-header"] {
+  ${GLASS} border-radius: var(--agy-radius) !important;
+}
+.max-w-2xl .agy-card > div { padding: 12px 18px !important; }
+
+/* ---------- 4. Button language ---------- */
+${NEWBTN}, ${SEND} {
+  position: relative !important;
+  background: var(--agy-primary-bg) !important; color: var(--agy-primary-color) !important;
+  border: 1px solid var(--agy-primary-border) !important; box-shadow: var(--agy-primary-shadow) !important;
+  clip-path: var(--agy-btn-clip);
+}
+${NEWBTN} { border-radius: var(--agy-btn-radius) !important; }
+${NEWBTN} * { color: var(--agy-primary-color) !important; }
+[data-testid="input-box-bottom-toolbar"] button:not([data-testid]):hover { background: var(--agy-btn-hover-bg) !important; }
+[data-testid="thinking-collapsible-trigger"] {
+  background: var(--agy-btn-hover-bg) !important; border: 1px solid var(--agy-glass-border) !important;
+  border-radius: var(--agy-pill-radius) !important; padding: 4px 12px !important;
+}
+
+${k.css}
+${zenCss}
+
+/* ---------- 5. Code, project chevron, HUD ---------- */
+${AGENT} pre:not(.monaco-editor pre):not(.xterm pre) { position: relative; border: none !important; box-shadow: none !important; background-color: transparent !important; }
+${AGENT} :not(pre) > code:not([class*="monaco"]) {
+  padding: 0.14em 0.42em !important; border-radius: 6px !important;
+  background-color: color-mix(in srgb, var(--primary) 16%, transparent) !important; color: var(--code-foreground, var(--foreground)) !important;
+}
+[data-testid="project-header"] { position: relative; padding-right: 24px !important; }
+[data-testid="project-header"]::after { content: '›'; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 14px; opacity: 0.55; transition: transform 160ms ease; }
+[data-testid="project-header"][aria-expanded="true"]::after { transform: translateY(-50%) rotate(90deg); opacity: 0.95; color: var(--primary); }
+[data-testid^="settings-nav-item-"] { border-radius: var(--agy-btn-radius) !important; }
+[data-testid^="settings-nav-item-"].bg-sidebar-secondary,
+[data-testid="conversation-list-sidebar"] .bg-sidebar-secondary,
+[data-testid="conversation-list-sidebar"] [aria-current="page"] {
+  background-color: color-mix(in srgb, var(--primary) 22%, transparent) !important; box-shadow: inset 3px 0 0 var(--primary);
+}
+#agy-composer-hud {
+  display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; margin-right: 6px;
+  max-width: 100%; flex-shrink: 1; min-width: 0; overflow: hidden;
+  border-radius: var(--agy-pill-radius); background: var(--agy-btn-hover-bg); border: 1px solid var(--agy-glass-border);
+  color: var(--secondary-foreground); font-size: 11px; font-weight: 500; white-space: nowrap; cursor: pointer;
+}
+#agy-composer-hud:hover { border-color: var(--primary); color: var(--foreground); }
+.agy-hud-metric { display: inline-flex; align-items: center; gap: 3px; }
+.agy-hud-val { color: var(--primary); font-weight: 700; font-variant-numeric: tabular-nums; }
+.agy-hud-sep { opacity: 0.35; }
+[data-testid="autoscroll-viewport"]::-webkit-scrollbar, [data-testid="conversation-list-sidebar"]::-webkit-scrollbar, .agy-bento-body::-webkit-scrollbar { width: 6px; height: 6px; }
+[data-testid="autoscroll-viewport"]::-webkit-scrollbar-thumb, [data-testid="conversation-list-sidebar"]::-webkit-scrollbar-thumb, .agy-bento-body::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--primary) 35%, transparent); border-radius: 9999px; }
+
+/* ---------- 6. Wallpaper / FX canvases ---------- */
+#agy-bg-image {
+  position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 0;
+  background-color: var(--shell); background-size: cover; background-position: center; background-repeat: no-repeat;
+}
+/* Hide native bottom/top fades painted with --background (they show as dark/white bands over wallpapers) */
+[style*="linear-gradient(to top, var(--background)"],
+[style*="linear-gradient(to left, var(--background)"],
+[data-testid="right-cluster-fade"] { display: none !important; }
+#agy-bg-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 0; }
+#agy-fx-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 9980; opacity: ${ui.fxEnabled ? '0.74' : '0'}; }
+#agy-frames-overlay { display: none !important; }
+body[data-has-browser-hole="true"] #agy-bg-canvas, body[data-has-browser-hole="true"] #agy-fx-canvas, body[data-has-browser-hole="true"] #agy-bg-image { display: none !important; }
+@keyframes agy-theme-flash { 0% { opacity: 0.42; transform: scale(0.96); } 100% { opacity: 0; transform: scale(1.06); } }
+#agy-theme-transition { position: fixed; inset: 0; z-index: 10010; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 50%, var(--primary), transparent 72%); }
+#agy-theme-transition[data-flash="true"] { animation: agy-theme-flash 460ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+/* ---------- 7. Icon rail / docks ---------- */
+${RAIL} {
+  position: fixed; z-index: 9990; user-select: none; display: flex; align-items: center;
+  font-family: var(--default-font-family, system-ui, sans-serif); border-radius: var(--agy-radius); ${GLASS}
+}
+${RAIL}[data-dock^="left-"] { top: 48px; left: 16px; bottom: 16px; width: 54px; flex-direction: column; padding: 12px 0; gap: 8px; }
+${RAIL}[data-dock="bottom-tmux"] { left: 0; right: 0; bottom: 0; height: 36px; padding: 0 12px; gap: 8px; border-radius: 0 !important; border-width: 1px 0 0 0 !important; }
+${RAIL}[data-dock="bottom-tmux"] .agy-rail-btn { width: auto; height: 24px; padding: 0 9px; font-size: 11px; border: 1px solid rgba(0,255,102,0.3); }
+${RAIL}[data-dock="bottom-orbital"] { left: 50%; bottom: 12px; transform: translateX(-50%); height: 46px; padding: 0 14px; gap: 7px; border-radius: 999px !important; }
+.agy-rail-spacer { flex: 1; }
+${RAIL}[data-dock="bottom-orbital"] .agy-rail-spacer { flex: 0; width: 1px; height: 18px; background: var(--border); margin: 0 3px; }
+.agy-rail-tmux-tag { font-size: 11px; font-weight: 700; color: #021207; background: #00FF66; padding: 2px 8px; letter-spacing: 0.04em; margin-right: 4px; }
+.agy-rail-btn {
+  position: relative; width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; -webkit-app-region: no-drag;
+  border-radius: var(--agy-btn-radius); clip-path: var(--agy-btn-clip);
+  background: var(--agy-btn-bg); border: 1px solid var(--agy-btn-border); color: var(--agy-btn-color);
+  transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1), background 140ms ease, color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+.agy-rail-btn svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.85; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.agy-rail-btn:hover {
+  background: var(--agy-btn-hover-bg); border-color: var(--agy-btn-hover-border); color: var(--agy-btn-hover-color);
+  box-shadow: var(--agy-btn-hover-shadow); transform: translateY(-2px) scale(1.06);
+}
+.agy-rail-btn[data-primary="true"] { background: var(--agy-primary-bg); color: var(--agy-primary-color); border-color: var(--agy-primary-border); box-shadow: var(--agy-primary-shadow); }
+.agy-rail-btn[data-jewel="true"], .agy-rail-btn[data-active="true"] { color: var(--primary); background: var(--agy-btn-hover-bg); border-color: var(--agy-btn-hover-border); }
+.agy-rail-badge { font-size: 11px; font-weight: 700; }
+
+/* ---------- 8. Home launchpad ---------- */
+#agy-home-launchpad { width: min(48rem, calc(100% - 32px)); margin: 16px auto 6px; display: flex; flex-direction: column; gap: 12px; z-index: 5; }
+.agy-home-modebar { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 7px; }
+.agy-home-mode-pill {
+  padding: 5px 13px; border-radius: var(--agy-pill-radius); clip-path: var(--agy-btn-clip); cursor: pointer;
+  background: var(--agy-glass-bg); border: 1px solid var(--agy-glass-border); color: var(--secondary-foreground);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); font-size: 11.5px; font-weight: 600;
+  transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1), border-color 140ms ease, color 140ms ease;
+}
+.agy-home-mode-pill:hover { color: var(--agy-btn-hover-color); background: var(--agy-btn-hover-bg); border-color: var(--agy-btn-hover-border); transform: translateY(-2px); }
+.agy-home-mode-pill[data-active="true"] { background: var(--agy-primary-bg); color: var(--agy-primary-color); border-color: var(--agy-primary-border); box-shadow: var(--agy-primary-shadow); }
+.agy-launchpad-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+${CARD} {
+  position: relative; padding: 14px 16px; border-radius: var(--agy-radius); ${GLASS}
+  display: flex; align-items: flex-start; gap: 11px; text-align: left; cursor: pointer;
+  transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1), border-color 140ms ease;
+}
+${CARD}:hover { border-color: var(--primary) !important; transform: translateY(-3px); }
+.agy-launchpad-icon { width: 34px; height: 34px; border-radius: var(--agy-btn-radius); clip-path: var(--agy-btn-clip); background: var(--agy-btn-hover-bg); border: 1px solid var(--agy-glass-border); color: var(--primary); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.agy-launchpad-icon svg { width: 17px; height: 17px; stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.agy-launchpad-title { font-size: 13px; font-weight: 700; color: var(--foreground); display: flex; align-items: center; gap: 6px; }
+.agy-launchpad-cmd { font-size: 10.5px; padding: 1px 6px; border-radius: var(--agy-pill-radius); background-color: var(--muted); color: var(--primary); font-family: var(--default-mono-font-family, monospace); }
+.agy-launchpad-desc { font-size: 11.5px; color: var(--muted-foreground); margin-top: 2px; line-height: 1.4; }
+
+/* ---------- 9. Gallery modal, quick nav, toast ---------- */
+.agy-studio-backdrop { position: fixed; inset: 0; z-index: 9998; background: var(--scrim, rgba(0,0,0,0.62)); display: none; align-items: center; justify-content: center; padding: 20px; -webkit-app-region: no-drag; }
+.agy-studio-backdrop[data-open="true"] { display: flex; }
+.agy-universe-modal {
+  width: min(880px, calc(100vw - 32px)); max-height: min(88vh, 780px); border-radius: 24px;
+  background-color: ${isLight ? 'rgba(248,251,255,0.88)' : 'rgba(12,16,26,0.84)'}; -webkit-backdrop-filter: blur(28px) saturate(190%); backdrop-filter: blur(28px) saturate(190%);
+  border: 1px solid var(--agy-glass-border); box-shadow: 0 32px 90px -16px rgba(0,0,0,0.72);
+  color: var(--foreground); font-family: var(--default-font-family, system-ui, sans-serif); display: flex; flex-direction: column; overflow: hidden;
+}
+.agy-bento-header { padding: 18px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.agy-bento-body { flex: 1; overflow-y: auto; padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; }
+.agy-universe-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.agy-universe-card { padding: 14px; border-radius: 16px; border: 1px solid var(--card-border); background-color: color-mix(in srgb, var(--card) 70%, transparent); cursor: pointer; text-align: left; display: flex; gap: 13px; align-items: center; transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1), border-color 140ms ease; }
+.agy-universe-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+.agy-universe-card[data-active="true"] { border-color: var(--primary); box-shadow: 0 0 0 1.5px var(--primary); }
+.agy-mini-world { width: 92px; height: 62px; border-radius: 10px; overflow: hidden; flex-shrink: 0; position: relative; border: 1px solid rgba(255,255,255,0.16); display: flex; }
+.agy-universe-controls { display: grid; grid-template-columns: 1.15fr 1.25fr; gap: 12px; }
+.agy-bento-box { padding: 13px 16px; border-radius: 15px; background-color: color-mix(in srgb, var(--card) 70%, transparent); border: 1px solid var(--card-border); display: flex; flex-direction: column; gap: 9px; }
+.agy-studio-Segmented { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 3px; border-radius: 10px; background-color: color-mix(in srgb, var(--shell) 60%, transparent); border: 1px solid var(--border); }
+.agy-studio-seg-btn { padding: 6px 8px; border-radius: 7px; font-size: 12px; font-weight: 600; color: var(--muted-foreground); background: transparent; border: none; cursor: pointer; }
+.agy-studio-seg-btn[data-active="true"] { color: var(--primary-foreground); background-color: var(--primary); }
+.agy-studio-toggle-row { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; }
+.agy-studio-switch { width: 36px; height: 20px; border-radius: 999px; background-color: color-mix(in srgb, var(--foreground) 20%, transparent); position: relative; cursor: pointer; border: none; }
+.agy-studio-switch[data-on="true"] { background-color: var(--primary); }
+.agy-studio-switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 999px; background: #FFF; transition: transform 140ms ease; }
+.agy-studio-switch[data-on="true"]::after { transform: translateX(16px); }
+.agy-bento-footer { padding: 12px 24px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted-foreground); }
+.agy-code-copy-btn { position: absolute; top: 8px; right: 8px; z-index: 5; padding: 3px 9px; border-radius: var(--agy-btn-radius); font-size: 11px; font-weight: 600; color: var(--secondary-foreground); background-color: var(--agy-glass-bg); border: 1px solid var(--agy-glass-border); cursor: pointer; opacity: 0; transition: opacity 120ms ease; }
+pre:hover > .agy-code-copy-btn, .agy-code-copy-btn[data-copied="true"] { opacity: 1; }
+.agy-code-copy-btn[data-copied="true"] { color: var(--success, #10B981); }
+.agy-quick-nav { position: fixed; right: 24px; bottom: 114px; z-index: 48; display: none; flex-direction: column; gap: 6px; }
+.agy-quick-nav[data-visible="true"] { display: flex; }
+body[data-has-browser-hole="true"] .agy-quick-nav { display: none !important; }
+.agy-quick-nav-btn {
+  width: 34px; height: 34px; border-radius: var(--agy-pill-radius); clip-path: var(--agy-btn-clip); cursor: pointer;
+  background: var(--agy-glass-bg); border: 1px solid var(--agy-glass-border); color: var(--secondary-foreground);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); transition: transform 160ms ease, background 140ms ease;
+}
+.agy-quick-nav-btn:hover { background: var(--agy-primary-bg); color: var(--agy-primary-color); transform: scale(1.08); }
+.agy-studio-toast {
+  position: fixed; top: 52px; left: 50%; z-index: 10005; transform: translate(-50%, -14px); padding: 7px 18px; border-radius: var(--agy-pill-radius);
+  background-color: var(--agy-glass-bg); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); border: 1px solid var(--primary);
+  color: var(--foreground); font-size: 12.5px; font-weight: 700; pointer-events: none; opacity: 0;
+  transition: opacity 180ms ease, transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.agy-studio-toast[data-show="true"] { opacity: 1; transform: translate(-50%, 0); }
+${ui.customCss ? `\n/* === User Custom CSS === */\n${ui.customCss}\n` : ''}
+`;
+}
+
+module.exports = {
+  buildStudioCss,
+};
+
+      __mods['./styles'] = module.exports;
+    })({ exports: {} }, {}, (id) => __mods[id]);
+
+    const { buildStudioCss } = __mods['./styles'];
+    const DATA = {"themes":[{"id":"obsidian-gold","name":"Obsidian & Liquid Gold","nameZh":"黑金奢华","badge":"尊享黑金","fxTag":"✨ 切角鎏金装甲 · 流动金丝星尘","fxTagEn":"Beveled Gold Armor · Flowing Gold Silk","description":"Beveled octagonal 24K gold armor frames, floating icon rail, pure project drawer & flowing gold silk waves.","descriptionZh":"切角鎏金双层装甲框、悬浮极简图标轨、纯净渐进项目栏、流动金丝星尘背景与 24K 立体金徽。","baseMode":"dark","dockStyle":"left-gold-rail","fxType":"gold-dust","preview":{"bg":"#0C0A08","shell":"#050403","card":"#15110C","primary":"#E5B84B","accent":"#FDE08D","layoutHint":"left-gold-rail"},"tokens":{"--background":"#080706","--foreground":"#FAF3E0","--primary":"#E5B84B","--primary-foreground":"#140F04","--accent":"#F7D57E","--shell":"#030202","--sidebar":"#0D0B08","--sidebar-secondary":"rgb(229 184 75 / 0.16)","--sidebar-muted":"rgb(247 213 126 / 0.06)","--secondary":"rgb(229 184 75 / 0.11)","--secondary-foreground":"#E7D8B4","--muted":"rgb(229 184 75 / 0.06)","--muted-foreground":"#A89772","--placeholder":"#6E6146","--card":"#13100C","--card-border":"rgb(229 184 75 / 0.24)","--border":"rgb(229 184 75 / 0.14)","--glass":"#16120D","--glass-border":"rgb(247 213 126 / 0.34)","--glass-highlight":"rgb(253 230 138 / 0.16)","--scrim":"rgb(2 2 1 / 0.78)","--content":"#080706","--home-glow":"rgb(229 184 75 / 0.22)","--link":"#F7D57E","--success":"#34D399","--warning":"#FBBF24","--error":"#F87171","--code-foreground":"#FDE68A","--syntax-default-fg":"#F5ECD7","--syntax-comment":"#7D6F55","--syntax-keyword":"#F5B041","--syntax-function":"#FDE08D","--syntax-string":"#A3E635","--syntax-number":"#FB923C","--syntax-operator":"#E5B84B","--syntax-class-name":"#F9A8D4","--syntax-property":"#FCD34D","--syntax-variable":"#FCA5A5","--syntax-punctuation":"#B5A482","--syntax-tag":"#F87171"}},{"id":"prism-crystal","name":"Frost Crystal Palace","nameZh":"冰雪水晶","badge":"冰晶雪域","fxTag":"❄️ 卡片积雪帽 · 四角冰晶雪花","fxTagEn":"Snow-Capped Cards · Frost Crystal Spires","description":"Translucent glacier crystal glass with snow-capped buttons & cards, corner ice spires, frost filigree & falling snow.","descriptionZh":"按钮与卡片顶部覆雪造型、四角冰晶棱柱与霜花纹饰、左侧悬浮冰晶图标轨与飘落冰晶雪花。","baseMode":"light","dockStyle":"left-crystal-rail","fxType":"crystal-prism","preview":{"bg":"#EEF5FF","shell":"#D6E8FF","card":"#F7FBFF","primary":"#4A90E2","accent":"#93C5FD","layoutHint":"left-crystal-rail"},"tokens":{"--background":"#F4F8FF","--foreground":"#0F172A","--primary":"#6366F1","--primary-foreground":"#FFFFFF","--accent":"#EC4899","--shell":"#DCE8FF","--sidebar":"#EEF4FF","--sidebar-secondary":"rgb(99 102 241 / 0.13)","--sidebar-muted":"rgb(56 189 248 / 0.08)","--secondary":"rgb(99 102 241 / 0.08)","--secondary-foreground":"#334155","--muted":"rgb(99 102 241 / 0.05)","--muted-foreground":"#5B6B8A","--placeholder":"#8FA1C2","--card":"#FFFFFF","--card-border":"rgb(99 102 241 / 0.18)","--border":"rgb(56 189 248 / 0.18)","--glass":"#FFFFFF","--glass-border":"rgb(168 85 247 / 0.28)","--glass-highlight":"rgb(255 255 255 / 0.98)","--scrim":"rgb(30 41 59 / 0.36)","--content":"#F4F8FF","--home-glow":"rgb(56 189 248 / 0.22)","--link":"#4F46E5","--success":"#059669","--warning":"#D97706","--error":"#E11D48","--code-foreground":"#6D28D9","--syntax-default-fg":"#1E293B","--syntax-comment":"#64748B","--syntax-keyword":"#9333EA","--syntax-function":"#2563EB","--syntax-string":"#059669","--syntax-number":"#D97706","--syntax-operator":"#0284C7","--syntax-class-name":"#DB2777","--syntax-property":"#4F46E5","--syntax-variable":"#E11D48","--syntax-punctuation":"#64748B","--syntax-tag":"#E11D48"}},{"id":"imperial-crimson","name":"Imperial Crimson & Gold","nameZh":"大红大金","badge":"盛世朱红","fxTag":"🏮 朱红鎏金柱 · 飞升金火星火","fxTagEn":"Vermilion Pillar · Rising Gold Sparks","description":"Palace vermilion lacquer, blazing imperial gold double-borders, left ceremonial pillar dock & rising golden embers.","descriptionZh":"故宫朱红大漆配耀眼赤金双框，左侧朱漆鎏金仪仗柱、印章式对话卡片与飞升金火星雨。","baseMode":"dark","dockStyle":"left-pillar","fxType":"crimson-sparks","preview":{"bg":"#1E0507","shell":"#110203","card":"#2E090C","primary":"#F59E0B","accent":"#EF4444","layoutHint":"left-pillar"},"tokens":{"--background":"#1E0507","--foreground":"#FFF5E1","--primary":"#F5B324","--primary-foreground":"#260406","--accent":"#FF3B30","--shell":"#110203","--sidebar":"#26070A","--sidebar-secondary":"rgb(245 179 36 / 0.20)","--sidebar-muted":"rgb(255 59 48 / 0.10)","--secondary":"rgb(239 68 68 / 0.18)","--secondary-foreground":"#FDE6C4","--muted":"rgb(245 179 36 / 0.08)","--muted-foreground":"#D9A78B","--placeholder":"#996452","--card":"#2E090D","--card-border":"rgb(245 179 36 / 0.34)","--border":"rgb(245 179 36 / 0.20)","--glass":"#360B10","--glass-border":"rgb(253 224 71 / 0.42)","--glass-highlight":"rgb(253 224 71 / 0.16)","--scrim":"rgb(14 2 3 / 0.78)","--content":"#1E0507","--home-glow":"rgb(239 68 68 / 0.28)","--link":"#FDE047","--success":"#4ADE80","--warning":"#FDE047","--error":"#FF6B6B","--code-foreground":"#FDE047","--syntax-default-fg":"#FFF1D6","--syntax-comment":"#A66D5B","--syntax-keyword":"#FDE047","--syntax-function":"#FB923C","--syntax-string":"#86EFAC","--syntax-number":"#FCD34D","--syntax-operator":"#FCA5A5","--syntax-class-name":"#F9A8D4","--syntax-property":"#FDE68A","--syntax-variable":"#FDA4AF","--syntax-punctuation":"#D6A28A","--syntax-tag":"#FF6B6B"}},{"id":"matrix-hacker","name":"Matrix Zero-Day Terminal","nameZh":"矩阵黑客","badge":"极客终端","fxTag":"🟩 实时代码雨 · 底部 tmux 状态栏","fxTagEn":"Live Matrix Rain · Bottom tmux HUD","description":"Zero-radius pitch-black CRT cyberdeck with live Matrix digital rain, scanlines, monospace everywhere & tmux bottom bar.","descriptionZh":"零圆角纯黑 CRT 终端界面、实时下落矩阵代码雨、全等宽黑客字体、扫描线滤镜与底部 tmux 指挥条。","baseMode":"dark","dockStyle":"bottom-tmux","fxType":"matrix-rain","preview":{"bg":"#030804","shell":"#010402","card":"#061209","primary":"#00FF66","accent":"#00F0FF","layoutHint":"bottom-tmux"},"tokens":{"--background":"#030804","--foreground":"#D7FFE3","--primary":"#00FF66","--primary-foreground":"#021207","--accent":"#00F0FF","--shell":"#010402","--sidebar":"#040C06","--sidebar-secondary":"rgb(0 255 102 / 0.16)","--sidebar-muted":"rgb(0 255 102 / 0.06)","--secondary":"rgb(0 255 102 / 0.10)","--secondary-foreground":"#9FFFC0","--muted":"rgb(0 255 102 / 0.06)","--muted-foreground":"#4EA86D","--placeholder":"#2B6E43","--card":"#061209","--card-border":"rgb(0 255 102 / 0.30)","--border":"rgb(0 255 102 / 0.18)","--glass":"#07160B","--glass-border":"rgb(0 255 102 / 0.45)","--glass-highlight":"rgb(0 255 102 / 0.12)","--scrim":"rgb(0 4 1 / 0.84)","--content":"#030804","--home-glow":"rgb(0 255 102 / 0.20)","--link":"#00F0FF","--success":"#00FF66","--warning":"#FACC15","--error":"#FF3355","--code-foreground":"#00FF66","--syntax-default-fg":"#C8FFD9","--syntax-comment":"#3A7D50","--syntax-keyword":"#00FF66","--syntax-function":"#00F0FF","--syntax-string":"#A3FF12","--syntax-number":"#FACC15","--syntax-operator":"#00FF66","--syntax-class-name":"#38BDF8","--syntax-property":"#6EE7B7","--syntax-variable":"#86EFAC","--syntax-punctuation":"#4ADE80","--syntax-tag":"#00F0FF"}},{"id":"cyberpunk-neon","name":"Cyberpunk 2099 Overdrive","nameZh":"赛博霓虹","badge":"夜之城极客","fxTag":"⚡ 切角机甲轨 · 流光霓虹脉冲","fxTagEn":"Chamfered Cyber-Rail · Neon Plasma Beam","description":"High-voltage magenta & cyber-cyan HUD with chamfered polygon armor cards, synthwave grid & animated plasma borders.","descriptionZh":"高能洋红与电光青双霓虹机甲界面，斜切多边形装甲按钮、流光脉冲输入框与赛博地平线网格。","baseMode":"dark","dockStyle":"left-cyber","fxType":"cyber-sparks","preview":{"bg":"#0A0516","shell":"#05020C","card":"#130A26","primary":"#FF007F","accent":"#00F0FF","layoutHint":"left-cyber"},"tokens":{"--background":"#0A0516","--foreground":"#F8F4FF","--primary":"#FF007F","--primary-foreground":"#FFFFFF","--accent":"#00F0FF","--shell":"#05020C","--sidebar":"#0E071E","--sidebar-secondary":"rgb(255 0 127 / 0.20)","--sidebar-muted":"rgb(0 240 255 / 0.08)","--secondary":"rgb(0 240 255 / 0.12)","--secondary-foreground":"#D6F8FF","--muted":"rgb(255 0 127 / 0.07)","--muted-foreground":"#A78BFA","--placeholder":"#6D54A3","--card":"#130A26","--card-border":"rgb(0 240 255 / 0.30)","--border":"rgb(255 0 127 / 0.22)","--glass":"#170D2E","--glass-border":"rgb(0 240 255 / 0.48)","--glass-highlight":"rgb(255 0 127 / 0.18)","--scrim":"rgb(4 1 10 / 0.80)","--content":"#0A0516","--home-glow":"rgb(255 0 127 / 0.24)","--link":"#00F0FF","--success":"#00FF9D","--warning":"#FFE600","--error":"#FF2A6D","--code-foreground":"#00F0FF","--syntax-default-fg":"#F3E8FF","--syntax-comment":"#6E569E","--syntax-keyword":"#FF007F","--syntax-function":"#00F0FF","--syntax-string":"#FFE600","--syntax-number":"#FF6B00","--syntax-operator":"#00F0FF","--syntax-class-name":"#C084FC","--syntax-property":"#67E8F9","--syntax-variable":"#F472B6","--syntax-punctuation":"#A78BFA","--syntax-tag":"#FF007F"}},{"id":"velvet-nebula","name":"Cosmic Nebula Orbit","nameZh":"深空星海","badge":"失重宇宙","fxTag":"🌌 实时深空星轨 · 底部轨道胶囊","fxTagEn":"Live Starfield & Meteors · Orbital Capsule","description":"Zero-gravity floating orbital islands drifting over a live deep-space starfield & shooting meteor canvas.","descriptionZh":"深邃星海背景配流星划过，28px 失重悬浮太空岛、紫青星云极光与弹性阻尼交互动效。","baseMode":"dark","dockStyle":"bottom-orbital","fxType":"starfield","preview":{"bg":"#070918","shell":"#03040B","card":"#10142D","primary":"#8B5CF6","accent":"#38BDF8","layoutHint":"bottom-orbital"},"tokens":{"--background":"#070918","--foreground":"#EEF2FF","--primary":"#8B5CF6","--primary-foreground":"#FFFFFF","--accent":"#38BDF8","--shell":"#03040B","--sidebar":"#0B0E22","--sidebar-secondary":"rgb(139 92 246 / 0.22)","--sidebar-muted":"rgb(56 189 248 / 0.08)","--secondary":"rgb(139 92 246 / 0.14)","--secondary-foreground":"#C7D2FE","--muted":"rgb(139 92 246 / 0.08)","--muted-foreground":"#8E99C7","--placeholder":"#58628E","--card":"#10142D","--card-border":"rgb(139 92 246 / 0.26)","--border":"rgb(139 92 246 / 0.16)","--glass":"#141938","--glass-border":"rgb(56 189 248 / 0.34)","--glass-highlight":"rgb(255 255 255 / 0.10)","--scrim":"rgb(2 3 10 / 0.78)","--content":"#070918","--home-glow":"rgb(139 92 246 / 0.26)","--link":"#38BDF8","--success":"#34D399","--warning":"#FBBF24","--error":"#FB7185","--code-foreground":"#A5B4FC","--syntax-default-fg":"#E0E7FF","--syntax-comment":"#636D99","--syntax-keyword":"#C084FC","--syntax-function":"#38BDF8","--syntax-string":"#34D399","--syntax-number":"#FBBF24","--syntax-operator":"#F472B6","--syntax-class-name":"#F472B6","--syntax-property":"#93C5FD","--syntax-variable":"#FDA4AF","--syntax-punctuation":"#94A3B8","--syntax-tag":"#FB7185"}},{"id":"sakura-glass","name":"Sakura Moonlit Atelier","nameZh":"樱落浮世","badge":"和风樱雪","fxTag":"🌸 飘落樱花瓣 · 左侧幽篁樱轨","fxTagEn":"Drifting Sakura Petals · Zen Blossom Rail","description":"Moonlit plum-velvet sanctuary with drifting pink sakura petals, rose-gold ribbons & serene editorial rhythm.","descriptionZh":"夜樱绯影与月白柔光，实时飘落旋转樱花花瓣、AI 回复左侧樱色丝带与温润和风画室布局。","baseMode":"dark","dockStyle":"left-blossom","fxType":"sakura-petals","preview":{"bg":"#160B12","shell":"#0B0509","card":"#22111C","primary":"#FB7185","accent":"#FDE68A","layoutHint":"left-blossom"},"tokens":{"--background":"#160B12","--foreground":"#FFF1F5","--primary":"#FB7185","--primary-foreground":"#24070E","--accent":"#FDBA74","--shell":"#0B0509","--sidebar":"#1C0E17","--sidebar-secondary":"rgb(251 113 133 / 0.20)","--sidebar-muted":"rgb(254 205 211 / 0.06)","--secondary":"rgb(251 113 133 / 0.13)","--secondary-foreground":"#FFE4E6","--muted":"rgb(251 113 133 / 0.07)","--muted-foreground":"#C99AA9","--placeholder":"#8A5D6C","--card":"#22111C","--card-border":"rgb(251 113 133 / 0.26)","--border":"rgb(254 205 211 / 0.14)","--glass":"#291522","--glass-border":"rgb(253 164 175 / 0.36)","--glass-highlight":"rgb(255 241 242 / 0.10)","--scrim":"rgb(10 4 8 / 0.76)","--content":"#160B12","--home-glow":"rgb(251 113 133 / 0.24)","--link":"#FDA4AF","--success":"#6EE7B7","--warning":"#FDE68A","--error":"#F43F5E","--code-foreground":"#FDA4AF","--syntax-default-fg":"#FFE4E6","--syntax-comment":"#946575","--syntax-keyword":"#FB7185","--syntax-function":"#FDE68A","--syntax-string":"#6EE7B7","--syntax-number":"#FDBA74","--syntax-operator":"#F472B6","--syntax-class-name":"#C4B5FD","--syntax-property":"#FDA4AF","--syntax-variable":"#FECDD3","--syntax-punctuation":"#C99AA9","--syntax-tag":"#FB7185"}},{"id":"bamboo-grove","name":"Emerald Bamboo Grove","nameZh":"翠影竹林","badge":"竹韵清风","fxTag":"🎋 摇曳翠竹画卷 · 飘落竹叶晨光","fxTagEn":"Swaying Bamboo Grove · Drifting Leaves","description":"Misty jade mountains, swaying layered bamboo stalks, morning sunbeams & drifting emerald bamboo leaves.","descriptionZh":"层叠摇曳翠竹、晨雾远山与斜射金光，实时飘落青翠竹叶与温润青玉悬浮玻璃。","baseMode":"dark","dockStyle":"left-bamboo","fxType":"bamboo-leaves","preview":{"bg":"#081710","shell":"#040C08","card":"#0E2419","primary":"#10B981","accent":"#A3E635","layoutHint":"left-bamboo"},"tokens":{"--background":"#081710","--foreground":"#ECFDF5","--primary":"#10B981","--primary-foreground":"#032016","--accent":"#A3E635","--shell":"#040C08","--sidebar":"#0A1C13","--sidebar-secondary":"rgb(16 185 129 / 0.22)","--sidebar-muted":"rgb(167 243 208 / 0.08)","--secondary":"rgb(16 185 129 / 0.14)","--secondary-foreground":"#D1FAE5","--muted":"rgb(16 185 129 / 0.08)","--muted-foreground":"#86B8A3","--placeholder":"#53826E","--card":"#0E2419","--card-border":"rgb(52 211 153 / 0.30)","--border":"rgb(52 211 153 / 0.18)","--glass":"#112B1E","--glass-border":"rgb(163 230 53 / 0.34)","--glass-highlight":"rgb(236 253 245 / 0.12)","--scrim":"rgb(2 10 6 / 0.78)","--content":"#081710","--home-glow":"rgb(16 185 129 / 0.24)","--link":"#34D399","--success":"#34D399","--warning":"#FBBF24","--error":"#FB7185","--code-foreground":"#6EE7B7"}},{"id":"ink-wash","name":"Shan-Shui Ink Wash","nameZh":"丹青水墨","badge":"宣纸国风","fxTag":"🖌️ 水墨远山宣纸 · 朱红印章留白","fxTagEn":"Ink-Wash Mountains · Xuan Paper & Seal","description":"Warm Xuan rice-paper canvas with layered Chinese ink-wash mountains, vermilion seal accents & calligraphy serif.","descriptionZh":"温润宣纸底色配层叠远山近黛、朱红印章点缀与古典宋体排版，尽显国风雅韵。","baseMode":"light","dockStyle":"left-ink","fxType":"ink-mist","preview":{"bg":"#F3EDE2","shell":"#E5DCCB","card":"#FAF6EE","primary":"#B91C1C","accent":"#292524","layoutHint":"left-ink"},"tokens":{"--background":"#F3EDE2","--foreground":"#1C1917","--primary":"#B91C1C","--primary-foreground":"#FFFBEB","--accent":"#44403C","--shell":"#E5DCCB","--sidebar":"#EFE7D8","--sidebar-secondary":"rgb(185 28 28 / 0.12)","--sidebar-muted":"rgb(28 25 23 / 0.06)","--secondary":"rgb(28 25 23 / 0.07)","--secondary-foreground":"#292524","--muted":"rgb(28 25 23 / 0.045)","--muted-foreground":"#57534E","--placeholder":"#8C857B","--card":"#FAF6EE","--card-border":"rgb(28 25 23 / 0.16)","--border":"rgb(28 25 23 / 0.12)","--glass":"#FCF9F2","--glass-border":"rgb(185 28 28 / 0.24)","--glass-highlight":"rgb(255 255 255 / 0.90)","--scrim":"rgb(28 25 23 / 0.36)","--content":"#F3EDE2","--home-glow":"rgb(185 28 28 / 0.08)","--link":"#991B1B","--success":"#15803D","--warning":"#B45309","--error":"#DC2626","--code-foreground":"#7F1D1D"}},{"id":"spring-festival","name":"Lunar New Year Gala","nameZh":"喜庆新春","badge":"岁岁欢腾","fxTag":"🏮 摇曳红灯笼 · 实时绽放金红烟花","fxTagEn":"Swaying Red Lanterns · Live Fireworks","description":"Festive New Year crimson night with swaying glowing red lanterns, live blooming golden fireworks & gilded frames.","descriptionZh":"高挂摇曳红灯笼配金穗流苏、夜空实时绽放绚丽烟花与年味赤金边框，满屏喜庆氛围。","baseMode":"dark","dockStyle":"left-lantern","fxType":"fireworks","preview":{"bg":"#240507","shell":"#150203","card":"#36090C","primary":"#FBBF24","accent":"#EF4444","layoutHint":"left-lantern"},"tokens":{"--background":"#240507","--foreground":"#FFF7E6","--primary":"#FBBF24","--primary-foreground":"#2B0507","--accent":"#FF453A","--shell":"#150203","--sidebar":"#2E070A","--sidebar-secondary":"rgb(251 191 36 / 0.22)","--sidebar-muted":"rgb(239 68 68 / 0.12)","--secondary":"rgb(239 68 68 / 0.20)","--secondary-foreground":"#FDE6C4","--muted":"rgb(251 191 36 / 0.09)","--muted-foreground":"#E5B499","--placeholder":"#A36B58","--card":"#36090C","--card-border":"rgb(251 191 36 / 0.42)","--border":"rgb(251 191 36 / 0.22)","--glass":"#400B0F","--glass-border":"rgb(253 224 71 / 0.48)","--glass-highlight":"rgb(254 240 138 / 0.18)","--scrim":"rgb(16 2 3 / 0.78)","--content":"#240507","--home-glow":"rgb(239 68 68 / 0.34)","--link":"#FDE047","--success":"#4ADE80","--warning":"#FDE047","--error":"#FF6B6B","--code-foreground":"#FEF08A"}},{"id":"red-heritage","name":"Red Heritage Solemn","nameZh":"红色党政","badge":"庄重典雅","fxTag":"🚩 红绸飘带晨晖 · 庄重金红政务框","fxTagEn":"Crimson Silk Ribbon · Radiant Gold Rays","description":"Solemn institutional crimson & ceremonial gold with flowing red silk banners, radiant sunburst & formal clarity.","descriptionZh":"庄重大气正红底色配流动红绸飘带、金色晨晖光束与典雅方正政务卡片，沉稳清晰。","baseMode":"dark","dockStyle":"left-heritage","fxType":"heritage-rays","preview":{"bg":"#2A0608","shell":"#190304","card":"#3B0A0D","primary":"#EAB308","accent":"#DC2626","layoutHint":"left-heritage"},"tokens":{"--background":"#2A0608","--foreground":"#FFFBF0","--primary":"#EAB308","--primary-foreground":"#260406","--accent":"#DC2626","--shell":"#190304","--sidebar":"#34080B","--sidebar-secondary":"rgb(234 179 8 / 0.22)","--sidebar-muted":"rgb(255 255 255 / 0.06)","--secondary":"rgb(220 38 38 / 0.22)","--secondary-foreground":"#FEF3C7","--muted":"rgb(234 179 8 / 0.08)","--muted-foreground":"#E2B8A3","--placeholder":"#9E6E5D","--card":"#3B0A0D","--card-border":"rgb(234 179 8 / 0.44)","--border":"rgb(234 179 8 / 0.22)","--glass":"#450C10","--glass-border":"rgb(250 204 21 / 0.48)","--glass-highlight":"rgb(254 249 195 / 0.16)","--scrim":"rgb(18 2 4 / 0.80)","--content":"#2A0608","--home-glow":"rgb(234 179 8 / 0.24)","--link":"#FACC15","--success":"#4ADE80","--warning":"#FDE047","--error":"#FCA5A5","--code-foreground":"#FEF08A"}},{"id":"rainy-glass","name":"Rainy Night Window","nameZh":"雨夜窗棂","badge":"雨滴玻璃","fxTag":"🌧️ 真实重力滚落水珠 · 夜雨柔焦光斑","fxTagEn":"Rolling Raindrops on Glass · City Bokeh","description":"Moody midnight city bokeh seen through rainy glass with realistic gravity-rolling water droplets & glistening wet trails.","descriptionZh":"窗外夜雨城市霓虹柔焦光斑，配合玻璃表面真实重力滚落的水珠、凝结水滴与反光水痕。","baseMode":"dark","dockStyle":"left-rainy","fxType":"rain-drops","preview":{"bg":"#0A1220","shell":"#050912","card":"#111D30","primary":"#38BDF8","accent":"#FBBF24","layoutHint":"left-rainy"},"tokens":{"--background":"#0A1220","--foreground":"#EBF5FF","--primary":"#38BDF8","--primary-foreground":"#062033","--accent":"#FBBF24","--shell":"#050912","--sidebar":"#0D1728","--sidebar-secondary":"rgb(56 189 248 / 0.20)","--sidebar-muted":"rgb(186 230 253 / 0.07)","--secondary":"rgb(56 189 248 / 0.13)","--secondary-foreground":"#CFE8FF","--muted":"rgb(56 189 248 / 0.07)","--muted-foreground":"#8BA7C7","--placeholder":"#587496","--card":"#111D30","--card-border":"rgb(125 211 252 / 0.28)","--border":"rgb(125 211 252 / 0.16)","--glass":"#14233A","--glass-border":"rgb(56 189 248 / 0.36)","--glass-highlight":"rgb(224 242 254 / 0.14)","--scrim":"rgb(4 8 16 / 0.78)","--content":"#0A1220","--home-glow":"rgb(56 189 248 / 0.22)","--link":"#7DD3FC","--success":"#34D399","--warning":"#FBBF24","--error":"#FB7185","--code-foreground":"#BAE6FD"}}]};
+    let state = { theme: 'obsidian-gold', fx: true, sidebarOpen: true };
+    let toastTimer = null;
+
+    // Live Ambient FX Engine
+    const canvas = document.getElementById('agy-fx-canvas');
+    const ctx = canvas.getContext('2d');
+    let fxParticles = [];
+    let fxCols = [];
+    let fxType = 'gold-dust';
+    let lastT = 0;
+
+    function initFx(type) {
+      fxType = type;
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      fxParticles = [];
+      fxCols = [];
+      if (type === 'matrix-rain') {
+        const count = Math.min(34, Math.ceil(canvas.width / 24));
+        for (let i = 0; i < count; i++) fxCols.push({ x: i * 24 + 6, y: Math.random() * canvas.height, s: 3 + Math.random() * 5 });
+        return;
+      }
+      const n = type === 'starfield' ? 42 : 22;
+      for (let i = 0; i < n; i++) {
+        fxParticles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: 1.5 + Math.random() * (type === 'crystal-prism' ? 9 : type === 'sakura-petals' ? 6 : 2.6),
+          vx: (Math.random() - 0.5) * (type === 'cyber-sparks' ? 2.2 : 0.45),
+          vy: type === 'crimson-sparks' ? -(0.45 + Math.random() * 0.9) : type === 'sakura-petals' ? (0.45 + Math.random() * 0.7) : type === 'gold-dust' ? -(0.2 + Math.random() * 0.45) : (Math.random() - 0.5) * 0.35,
+          a: 0.3 + Math.random() * 0.55,
+          rot: Math.random() * 6.28,
+          vrot: (Math.random() - 0.5) * 0.03,
+          hue: i % 3 === 0 ? '#38BDF8' : i % 3 === 1 ? '#A855F7' : '#EC4899',
+        });
+      }
+    }
+
+    const MCHARS = '01アイウエオカキクケコABCDEF98';
+    function loopFx(now) {
+      requestAnimationFrame(loopFx);
+      if (!state.fx || now - lastT < 38) return;
+      lastT = now;
+      const w = canvas.width, h = canvas.height;
+      if (fxType === 'matrix-rain') {
+        ctx.fillStyle = 'rgba(1,5,2,0.22)';
+        ctx.fillRect(0, 0, w, h);
+        ctx.font = '12px monospace';
+        for (const c of fxCols) {
+          ctx.fillStyle = Math.random() > 0.85 ? 'rgba(0,240,255,0.38)' : 'rgba(0,255,102,0.24)';
+          ctx.fillText(MCHARS[(Math.random() * MCHARS.length) | 0], c.x, c.y);
+          c.y += c.s * 3;
+          if (c.y > h + 20) c.y = -20;
+        }
+        return;
+      }
+      ctx.clearRect(0, 0, w, h);
+      for (const p of fxParticles) {
+        p.x += p.vx; p.y += p.vy; p.rot += p.vrot;
+        if (p.x < -20) p.x = w + 20; if (p.x > w + 20) p.x = -20;
+        if (p.y < -20) p.y = h + 20; if (p.y > h + 20) p.y = -20;
+        if (fxType === 'gold-dust') {
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.28); ctx.fillStyle = 'rgba(245,208,97,' + (p.a * 0.45) + ')'; ctx.fill();
+        } else if (fxType === 'crimson-sparks') {
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.28); ctx.fillStyle = p.r > 2.6 ? 'rgba(253,224,71,' + (p.a * 0.55) + ')' : 'rgba(239,68,68,' + (p.a * 0.45) + ')'; ctx.fill();
+        } else if (fxType === 'crystal-prism') {
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+          ctx.beginPath(); ctx.moveTo(0, -p.r); ctx.lineTo(p.r * 0.7, 0); ctx.lineTo(0, p.r); ctx.lineTo(-p.r * 0.7, 0); ctx.closePath();
+          ctx.strokeStyle = p.hue; ctx.globalAlpha = 0.25; ctx.lineWidth = 1.2; ctx.stroke(); ctx.restore();
+        } else if (fxType === 'cyber-sparks') {
+          ctx.strokeStyle = p.r > 2.5 ? 'rgba(0,240,255,0.38)' : 'rgba(255,0,127,0.38)'; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 8, p.y - p.vy * 8); ctx.stroke();
+        } else if (fxType === 'starfield') {
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.7, 0, 6.28); ctx.fillStyle = 'rgba(224,231,255,' + (p.a * 0.55) + ')'; ctx.fill();
+        } else if (fxType === 'sakura-petals') {
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+          ctx.beginPath(); ctx.ellipse(0, 0, p.r, p.r * 0.52, 0, 0, 6.28); ctx.fillStyle = 'rgba(253,164,175,' + (p.a * 0.45) + ')'; ctx.fill(); ctx.restore();
+        }
+      }
+    }
+    requestAnimationFrame(loopFx);
+    window.addEventListener('resize', () => initFx(fxType));
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = '✦  ' + msg;
+      t.setAttribute('data-show', 'true');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.setAttribute('data-show', 'false'), 1500);
+    }
+
+    function flashTransition() {
+      const el = document.getElementById('agy-theme-transition');
+      el.removeAttribute('data-flash');
+      setTimeout(() => el.setAttribute('data-flash', 'true'), 10);
+    }
+
+    function renderDock(th) {
+      const rail = document.getElementById('agy-next-rail');
+      rail.setAttribute('data-dock', th.dockStyle);
+      const isTmux = th.dockStyle === 'bottom-tmux';
+      rail.innerHTML =
+        (isTmux ? '<span class="agy-rail-tmux-tag">ROOT@ANTIGRAVITY</span>' : '') +
+        '<button class="agy-rail-btn" data-primary="true" id="r-new">' + (isTmux ? '[+NEW]' : '<svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>') + '</button>' +
+        '<button class="agy-rail-btn" id="r-side">' + (isTmux ? '[NAV]' : '<svg viewBox="0 0 24 24"><path d="M3 4h18v16H3z"/><path d="M9 4v16"/></svg>') + '</button>' +
+        '<div class="agy-rail-spacer"></div>' +
+        '<button class="agy-rail-btn" id="r-next">' + (isTmux ? '[NEXT-THEME]' : '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"/></svg>') + '</button>' +
+        '<button class="agy-rail-btn" data-jewel="true" id="r-gal">' + (isTmux ? '[✦ UNIVERSE]' : '<svg viewBox="0 0 24 24"><path d="M12 3l2.4 5.6L20 11l-5.6 2.4L12 19l-2.4-5.6L4 11l5.6-2.4L12 3z"/></svg>') + '</button>';
+      document.getElementById('r-new').onclick = () => document.getElementById('composer-box').focus();
+      document.getElementById('r-side').onclick = () => { state.sidebarOpen = !state.sidebarOpen; render(false); };
+      document.getElementById('r-next').onclick = () => {
+        const i = DATA.themes.findIndex(x => x.id === state.theme);
+        selectTheme(DATA.themes[(i + 1) % DATA.themes.length].id);
+      };
+      document.getElementById('r-gal').onclick = () => setModal(true);
+    }
+
+    function selectTheme(id) {
+      state.theme = id;
+      flashTransition();
+      render(true);
+      const th = DATA.themes.find(x => x.id === id);
+      showToast(th.nameZh + ' · ' + th.badge);
+    }
+
+    function render(reinitFx) {
+      const th = DATA.themes.find(x => x.id === state.theme);
+      const css = buildStudioCss({ enabled: true, theme: state.theme, fxEnabled: state.fx });
+      document.getElementById('agy-ui-studio-style').textContent = css;
+      const isDark = th.baseMode !== 'light';
+      document.documentElement.classList.toggle('dark', isDark);
+      document.body.classList.toggle('dark', isDark);
+      document.getElementById('sidebar-pane').style.display = state.sidebarOpen ? 'flex' : 'none';
+      document.getElementById('active-status-title').textContent = th.nameZh + ' · ' + th.name;
+      document.getElementById('active-fx-badge').textContent = th.fxTag;
+      document.getElementById('toggle-fx-btn').textContent = state.fx ? '✨ 动态粒子：开启' : '✨ 动态粒子：关闭';
+      renderDock(th);
+      if (reinitFx) initFx(th.fxType);
+
+      const sList = document.getElementById('sidebar-theme-list');
+      const hBar = document.getElementById('home-modebar');
+      const mGrid = document.getElementById('modal-theme-grid');
+      sList.textContent = ''; hBar.textContent = ''; mGrid.textContent = '';
+      for (const t of DATA.themes) {
+        const sb = document.createElement('button');
+        sb.className = 'mock-nav-btn' + (state.theme === t.id ? ' bg-sidebar-secondary' : '');
+        sb.innerHTML = '<span>' + t.nameZh + '</span><span style="width:10px;height:10px;border-radius:99px;background:' + t.preview.primary + '"></span>';
+        sb.onclick = () => selectTheme(t.id);
+        sList.appendChild(sb);
+
+        const hp = document.createElement('button');
+        hp.className = 'agy-home-mode-pill';
+        hp.setAttribute('data-active', state.theme === t.id ? 'true' : 'false');
+        hp.textContent = t.nameZh;
+        hp.onclick = () => selectTheme(t.id);
+        hBar.appendChild(hp);
+
+        const card = document.createElement('button');
+        card.className = 'agy-universe-card';
+        card.setAttribute('data-active', state.theme === t.id ? 'true' : 'false');
+        card.innerHTML = '<div class="agy-mini-world" style="background:' + t.preview.shell + ';display:flex;align-items:center;justify-content:center;"><span style="width:60%;height:54%;border-radius:6px;background:' + t.preview.bg + ';border:2px solid ' + t.preview.primary + ';"></span></div><div style="flex:1"><div style="font-size:14px;font-weight:700;color:var(--foreground)">' + (state.theme === t.id ? '✓ ' : '') + t.nameZh + '</div><div style="font-size:11px;font-weight:600;color:var(--primary);margin:2px 0">' + t.fxTag + '</div><div style="font-size:11px;color:var(--muted-foreground)">' + t.descriptionZh + '</div></div>';
+        card.onclick = () => selectTheme(t.id);
+        mGrid.appendChild(card);
+      }
+    }
+
+    const setModal = (open) => document.getElementById('backdrop').setAttribute('data-open', open ? 'true' : 'false');
+    document.getElementById('open-modal-btn').onclick = () => setModal(true);
+    document.getElementById('close-modal').onclick = () => setModal(false);
+    document.getElementById('backdrop').onclick = () => setModal(false);
+    document.getElementById('toggle-fx-btn').onclick = () => { state.fx = !state.fx; render(false); };
+    document.querySelectorAll('.agy-launchpad-card').forEach(btn => {
+      btn.onclick = () => { document.getElementById('composer-box').value = btn.dataset.cmd; document.getElementById('composer-box').focus(); };
+    });
+    render(true);
+  </script>
+</body>
+</html>

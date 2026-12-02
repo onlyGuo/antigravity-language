@@ -1,0 +1,31 @@
+{
+  "name": "antigravity-language",
+  "version": "7.1.0",
+  "description": "Zero-modification Handcrafted Skins v5.0 — 7 bespoke SVG-ornamented skins, unified floating layout, progressive project tree, composer quota/context HUD & full i18n for Antigravity Desktop (macOS)",
+  "main": "src/injector.js",
+  "bin": {
+    "antigravity-language": "./bin/cli.js",
+    "agy-i18n": "./bin/cli.js"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "status": "node bin/cli.js status",
+    "preview": "node bin/cli.js build-preview",
+    "extract": "node bin/cli.js extract"
+  },
+  "keywords": [
+    "antigravity",
+    "nextui",
+    "layout",
+    "ui-studio",
+    "theme",
+    "i18n",
+    "localization",
+    "electron",
+    "injection"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
